@@ -1,0 +1,50 @@
+import axios from 'axios';
+
+const API_BASE_URL = '/api';
+
+export const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export const processVideo = async (file = null, youtubeUrl = null) => {
+  if (file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const response = await api.post('/process-video', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  } else if (youtubeUrl) {
+    const formData = new FormData();
+    formData.append('youtube_url', youtubeUrl);
+    
+    const response = await api.post('/process-video', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  }
+  
+  throw new Error('Either file or YouTube URL must be provided');
+};
+
+export const getJobStatus = async (jobId) => {
+  const response = await api.get(`/job-status/${jobId}`);
+  return response.data;
+};
+
+export const getResult = async (jobId) => {
+  const response = await api.get(`/result/${jobId}`);
+  return response.data;
+};
+
+export const downloadResult = (jobId) => {
+  return `${API_BASE_URL}/download/${jobId}`;
+};

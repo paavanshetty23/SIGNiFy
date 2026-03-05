@@ -71,14 +71,15 @@ FACE_ZONES = [
 
 SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
     # — Smile / Mouth —
+    # Displacements are exaggerated (sign language NMF are pronounced)
     ShapeKeyDef(
         name="smile",
         description="Corners of mouth pulled up and back",
         zone_displacements={
-            "mouth_corner_L": (0.005, -0.002, 0.01),
-            "mouth_corner_R": (-0.005, -0.002, 0.01),
-            "cheek_L": (0.003, -0.002, 0.008),
-            "cheek_R": (-0.003, -0.002, 0.008),
+            "mouth_corner_L": (0.020, 0.008, 0.040),
+            "mouth_corner_R": (-0.020, 0.008, 0.040),
+            "cheek_L": (0.012, 0.008, 0.032),
+            "cheek_R": (-0.012, 0.008, 0.032),
         },
     ),
 
@@ -86,8 +87,8 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="frown",
         description="Corners of mouth pulled down",
         zone_displacements={
-            "mouth_corner_L": (0.002, 0, -0.01),
-            "mouth_corner_R": (-0.002, 0, -0.01),
+            "mouth_corner_L": (0.008, 0, -0.040),
+            "mouth_corner_R": (-0.008, 0, -0.040),
         },
     ),
 
@@ -95,9 +96,9 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="mouth_open",
         description="Jaw drops, mouth opens",
         zone_displacements={
-            "mouth_lower": (0, 0, -0.015),
-            "jaw": (0, 0, -0.02),
-            "chin": (0, 0, -0.01),
+            "mouth_lower": (0, 0, -0.060),
+            "jaw": (0, 0, -0.080),
+            "chin": (0, 0, -0.040),
         },
     ),
 
@@ -105,10 +106,10 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="mouth_down",
         description="Mouth pulled down (sadness)",
         zone_displacements={
-            "mouth_upper": (0, 0, -0.003),
-            "mouth_lower": (0, 0, -0.008),
-            "mouth_corner_L": (0, 0, -0.006),
-            "mouth_corner_R": (0, 0, -0.006),
+            "mouth_upper": (0, 0, -0.012),
+            "mouth_lower": (0, 0, -0.032),
+            "mouth_corner_L": (0, 0, -0.024),
+            "mouth_corner_R": (0, 0, -0.024),
         },
     ),
 
@@ -117,12 +118,12 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="brow_raise",
         description="Eyebrows raised (surprise, question)",
         zone_displacements={
-            "brow_inner_L": (0, 0, 0.012),
-            "brow_inner_R": (0, 0, 0.012),
-            "brow_mid_L": (0, 0, 0.015),
-            "brow_mid_R": (0, 0, 0.015),
-            "brow_outer_L": (0, 0, 0.010),
-            "brow_outer_R": (0, 0, 0.010),
+            "brow_inner_L": (0, 0, 0.048),
+            "brow_inner_R": (0, 0, 0.048),
+            "brow_mid_L": (0, 0, 0.060),
+            "brow_mid_R": (0, 0, 0.060),
+            "brow_outer_L": (0, 0, 0.040),
+            "brow_outer_R": (0, 0, 0.040),
         },
     ),
 
@@ -130,10 +131,10 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="brow_lower",
         description="Eyebrows lowered (anger, concentration)",
         zone_displacements={
-            "brow_inner_L": (0.002, 0, -0.008),
-            "brow_inner_R": (-0.002, 0, -0.008),
-            "brow_mid_L": (0, 0, -0.006),
-            "brow_mid_R": (0, 0, -0.006),
+            "brow_inner_L": (0.008, 0, -0.032),
+            "brow_inner_R": (-0.008, 0, -0.032),
+            "brow_mid_L": (0, 0, -0.024),
+            "brow_mid_R": (0, 0, -0.024),
         },
     ),
 
@@ -141,10 +142,10 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="brow_furrow",
         description="Eyebrows furrowed together (deep concern/anger)",
         zone_displacements={
-            "brow_inner_L": (0.005, 0, -0.010),
-            "brow_inner_R": (-0.005, 0, -0.010),
-            "brow_mid_L": (0.002, 0, -0.005),
-            "brow_mid_R": (-0.002, 0, -0.005),
+            "brow_inner_L": (0.020, 0, -0.040),
+            "brow_inner_R": (-0.020, 0, -0.040),
+            "brow_mid_L": (0.008, 0, -0.020),
+            "brow_mid_R": (-0.008, 0, -0.020),
         },
     ),
 
@@ -153,10 +154,10 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="eye_wide",
         description="Eyes opened wide",
         zone_displacements={
-            "eyelid_upper_L": (0, 0, 0.006),
-            "eyelid_upper_R": (0, 0, 0.006),
-            "eyelid_lower_L": (0, 0, -0.003),
-            "eyelid_lower_R": (0, 0, -0.003),
+            "eyelid_upper_L": (0, 0, 0.024),
+            "eyelid_upper_R": (0, 0, 0.024),
+            "eyelid_lower_L": (0, 0, -0.012),
+            "eyelid_lower_R": (0, 0, -0.012),
         },
     ),
 
@@ -164,10 +165,10 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="eye_squint",
         description="Eyes narrowed/squinted",
         zone_displacements={
-            "eyelid_upper_L": (0, 0, -0.004),
-            "eyelid_upper_R": (0, 0, -0.004),
-            "eyelid_lower_L": (0, 0, 0.003),
-            "eyelid_lower_R": (0, 0, 0.003),
+            "eyelid_upper_L": (0, 0, -0.016),
+            "eyelid_upper_R": (0, 0, -0.016),
+            "eyelid_lower_L": (0, 0, 0.012),
+            "eyelid_lower_R": (0, 0, 0.012),
         },
     ),
 
@@ -175,10 +176,10 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="blink",
         description="Full blink (both eyes closed)",
         zone_displacements={
-            "eyelid_upper_L": (0, 0, -0.008),
-            "eyelid_upper_R": (0, 0, -0.008),
-            "eyelid_lower_L": (0, 0, 0.004),
-            "eyelid_lower_R": (0, 0, 0.004),
+            "eyelid_upper_L": (0, 0, -0.032),
+            "eyelid_upper_R": (0, 0, -0.032),
+            "eyelid_lower_L": (0, 0, 0.016),
+            "eyelid_lower_R": (0, 0, 0.016),
         },
     ),
 
@@ -187,10 +188,10 @@ SHAPE_KEY_DEFS: List[ShapeKeyDef] = [
         name="cheek_raise",
         description="Cheeks raised (genuine smile)",
         zone_displacements={
-            "cheek_L": (0.003, -0.003, 0.010),
-            "cheek_R": (-0.003, -0.003, 0.010),
-            "eyelid_lower_L": (0, 0, 0.002),
-            "eyelid_lower_R": (0, 0, 0.002),
+            "cheek_L": (0.012, 0.012, 0.040),
+            "cheek_R": (-0.012, 0.012, 0.040),
+            "eyelid_lower_L": (0, 0, 0.008),
+            "eyelid_lower_R": (0, 0, 0.008),
         },
     ),
 ]

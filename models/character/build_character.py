@@ -46,6 +46,10 @@ BODY_MESH_NAME = "SignerBody"
 HEAD_MESH_NAME = "SignerHead"
 SKIN_COLOR = (0.76, 0.60, 0.47, 1.0)   # Warm skin tone
 CLOTHING_COLOR = (0.15, 0.25, 0.35, 1.0)  # Dark blue shirt
+EYE_WHITE_COLOR = (0.95, 0.95, 0.95, 1.0)
+EYE_IRIS_COLOR = (0.18, 0.12, 0.06, 1.0)  # Dark brown iris
+EYEBROW_COLOR = (0.12, 0.08, 0.05, 1.0)   # Dark brown
+LIP_COLOR = (0.65, 0.35, 0.35, 1.0)        # Muted pinkish
 
 
 def clear_scene():
@@ -89,6 +93,38 @@ def create_materials():
     if bsdf:
         bsdf.inputs["Base Color"].default_value = CLOTHING_COLOR
         bsdf.inputs["Roughness"].default_value = 0.8
+
+    # Eye white material
+    eye_white_mat = bpy.data.materials.new(name="EyeWhite")
+    eye_white_mat.use_nodes = True
+    bsdf = eye_white_mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = EYE_WHITE_COLOR
+        bsdf.inputs["Roughness"].default_value = 0.2
+
+    # Eye iris material
+    eye_iris_mat = bpy.data.materials.new(name="EyeIris")
+    eye_iris_mat.use_nodes = True
+    bsdf = eye_iris_mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = EYE_IRIS_COLOR
+        bsdf.inputs["Roughness"].default_value = 0.1
+
+    # Eyebrow material
+    eyebrow_mat = bpy.data.materials.new(name="Eyebrow")
+    eyebrow_mat.use_nodes = True
+    bsdf = eyebrow_mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = EYEBROW_COLOR
+        bsdf.inputs["Roughness"].default_value = 0.9
+
+    # Lip material
+    lip_mat = bpy.data.materials.new(name="Lip")
+    lip_mat.use_nodes = True
+    bsdf = lip_mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Base Color"].default_value = LIP_COLOR
+        bsdf.inputs["Roughness"].default_value = 0.4
 
     return skin_mat, cloth_mat
 
@@ -161,16 +197,23 @@ def _create_body_capsule(
 
 def create_body_mesh(skin_mat, cloth_mat) -> 'bpy.types.Object':
     """
-    Create a simplified humanoid body mesh.
+    Create a simplified humanoid body mesh with facial features.
 
     Uses basic geometric primitives joined together:
     - Torso: elongated cube/cylinder
-    - Head: UV sphere
+    - Head: UV sphere (high-res for shape key deformation)
     - Arms: cylinders
     - Hands: flattened boxes with finger stubs
+    - Face: eyes, eyebrows, nose, mouth embedded in the mesh
     """
     if not HAS_BPY:
         return None
+
+    # Fetch the extra materials (already created by create_materials)
+    eye_white_mat = bpy.data.materials.get("EyeWhite")
+    eye_iris_mat = bpy.data.materials.get("EyeIris")
+    eyebrow_mat = bpy.data.materials.get("Eyebrow")
+    lip_mat = bpy.data.materials.get("Lip")
 
     mesh = bpy.data.meshes.new(BODY_MESH_NAME)
     body_obj = bpy.data.objects.new(BODY_MESH_NAME, mesh)
@@ -191,12 +234,12 @@ def create_body_mesh(skin_mat, cloth_mat) -> 'bpy.types.Object':
         Matrix.Diagonal((torso_w, torso_d, torso_top - torso_bottom, 1)).to_4x4()
     )
 
-    # ── Head (sphere) ──
-    head_center = (0, 0, 1.58)
-    head_radius = 0.10
-    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=12,
-        radius=head_radius,
-        matrix=Matrix.Translation(head_center))
+    # ── Head (sphere — larger with more geometry for shape keys) ──
+    HC = Vector((0, 0, 1.58))       # head center
+    HR = 0.12                        # head radius
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=24,
+        radius=HR,
+        matrix=Matrix.Translation(HC))
 
     # ── Neck (cylinder approximation) ──
     neck_center = (0, 0, 1.475)
@@ -221,25 +264,91 @@ def create_body_mesh(skin_mat, cloth_mat) -> 'bpy.types.Object':
             matrix=Matrix.Translation(la_center) @
             Matrix.Rotation(math.pi / 2, 4, 'Y'))
 
-        # Hand (flattened box)
+        # Hand (rounded paddle shape — no individual finger meshes,
+        # finger bones still animate but the visual is a clean mitten)
         hand_center = (side * 0.83, 0, 1.40)
-        bmesh.ops.create_cube(bm, size=1.0,
+        bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6,
+            radius=0.04,
             matrix=Matrix.Translation(hand_center) @
-            Matrix.Diagonal((0.08, 0.06, 0.02, 1)).to_4x4()
+            Matrix.Diagonal((1.8, 1.2, 0.5, 1.0)).to_4x4()
         )
 
-        # Fingers (5 thin boxes per hand)
-        finger_y_positions = [-0.025, -0.012, 0.0, 0.012, 0.025]
-        finger_lengths = [0.035, 0.045, 0.05, 0.045, 0.035]  # thumb to pinky
+    # ── Facial features (embedded in the mesh) ────────────────
+    # All positioned relative to head center HC.
+    # We track the face index ranges so we can assign materials later.
+    face_count_before_features = len(bm.faces)
 
-        for fy, fl in zip(finger_y_positions, finger_lengths):
-            fx = hand_center[0] + side * (0.04 + fl / 2)
-            bmesh.ops.create_cube(bm, size=1.0,
-                matrix=Matrix.Translation((fx, fy, 1.40)) @
-                Matrix.Diagonal((fl, 0.012, 0.012, 1)).to_4x4()
-            )
+    # Tag faces for material assignment: store (start_face_idx, end_face_idx, material_name)
+    face_material_ranges = []
 
-    # Remove doubles and smooth
+    # --- Eyes (white spheres, slightly flattened) ---
+    eye_y = 0.105    # Front of face (positive Y: after 180° Z armature rotation faces viewer)
+    eye_z = 0.02     # Slightly above center
+    eye_spacing = 0.04
+
+    for sx in [1, -1]:
+        start_f = len(bm.faces)
+        bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8,
+            radius=0.018,
+            matrix=Matrix.Translation((
+                HC.x + sx * eye_spacing,
+                HC.y + eye_y,
+                HC.z + eye_z,
+            )) @ Matrix.Diagonal((1.0, 0.6, 1.0, 1.0)).to_4x4()
+        )
+        face_material_ranges.append((start_f, len(bm.faces), "EyeWhite"))
+
+    # --- Irises / pupils (smaller, dark) ---
+    for sx in [1, -1]:
+        start_f = len(bm.faces)
+        bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6,
+            radius=0.009,
+            matrix=Matrix.Translation((
+                HC.x + sx * eye_spacing,
+                HC.y + eye_y + 0.012,
+                HC.z + eye_z,
+            )) @ Matrix.Diagonal((1.0, 0.5, 1.0, 1.0)).to_4x4()
+        )
+        face_material_ranges.append((start_f, len(bm.faces), "EyeIris"))
+
+    # --- Eyebrows (elongated flat cuboids) ---
+    brow_z = 0.055
+    brow_y = 0.10
+
+    for sx in [1, -1]:
+        start_f = len(bm.faces)
+        bmesh.ops.create_cube(bm, size=1.0,
+            matrix=Matrix.Translation((
+                HC.x + sx * 0.04,
+                HC.y + brow_y,
+                HC.z + brow_z,
+            )) @ Matrix.Diagonal((0.045, 0.008, 0.008, 1)).to_4x4()
+        )
+        face_material_ranges.append((start_f, len(bm.faces), "Eyebrow"))
+
+    # --- Nose (small cone pointing forward) ---
+    start_f = len(bm.faces)
+    bmesh.ops.create_cone(bm, segments=8,
+        radius1=0.015, radius2=0.004, depth=0.025,
+        matrix=Matrix.Translation((HC.x, HC.y + 0.12, HC.z - 0.005)) @
+        Matrix.Rotation(-math.pi / 2, 4, 'X')
+    )
+    face_material_ranges.append((start_f, len(bm.faces), "Skin"))
+
+    # --- Mouth (upper and lower lip ellipses) ---
+    for lip_label, z_off in [("upper", -0.045), ("lower", -0.06)]:
+        start_f = len(bm.faces)
+        bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=6,
+            radius=0.018,
+            matrix=Matrix.Translation((
+                HC.x,
+                HC.y + 0.105,
+                HC.z + z_off,
+            )) @ Matrix.Diagonal((1.6, 0.3, 0.25, 1.0)).to_4x4()
+        )
+        face_material_ranges.append((start_f, len(bm.faces), "Lip"))
+
+    # ── Finalize mesh ─────────────────────────────────────────
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
 
     bm.to_mesh(mesh)
@@ -251,20 +360,37 @@ def create_body_mesh(skin_mat, cloth_mat) -> 'bpy.types.Object':
     for poly in mesh.polygons:
         poly.use_smooth = True
 
-    # Assign materials
-    body_obj.data.materials.append(skin_mat)
-    body_obj.data.materials.append(cloth_mat)
+    # ── Assign materials ──────────────────────────────────────
+    # Material slots: 0=Skin, 1=Clothing, 2=EyeWhite, 3=EyeIris, 4=Eyebrow, 5=Lip
+    body_obj.data.materials.append(skin_mat)        # 0
+    body_obj.data.materials.append(cloth_mat)        # 1
+    if eye_white_mat:
+        body_obj.data.materials.append(eye_white_mat)  # 2
+    if eye_iris_mat:
+        body_obj.data.materials.append(eye_iris_mat)   # 3
+    if eyebrow_mat:
+        body_obj.data.materials.append(eyebrow_mat)    # 4
+    if lip_mat:
+        body_obj.data.materials.append(lip_mat)        # 5
 
-    # Assign skin to all faces initially
+    mat_name_to_idx = {mat.name: i for i, mat in enumerate(body_obj.data.materials)}
+
+    # Default everything to skin
     for poly in mesh.polygons:
         poly.material_index = 0
 
-    # Assign clothing material to torso faces (approximate by Z position)
+    # Assign clothing material to torso faces
     for poly in mesh.polygons:
         center_z = sum(mesh.vertices[v].co.z for v in poly.vertices) / len(poly.vertices)
         center_x_abs = abs(sum(mesh.vertices[v].co.x for v in poly.vertices) / len(poly.vertices))
         if 0.90 < center_z < 1.42 and center_x_abs < 0.20:
             poly.material_index = 1  # Clothing
+
+    # Assign face-feature materials by face index range
+    for start_f, end_f, mat_name in face_material_ranges:
+        idx = mat_name_to_idx.get(mat_name, 0)
+        for fi in range(start_f, min(end_f, len(mesh.polygons))):
+            mesh.polygons[fi].material_index = idx
 
     return body_obj
 
@@ -287,7 +413,7 @@ def create_face_shape_keys(body_obj: 'bpy.types.Object'):
 
     # Head center and radius for identifying head vertices
     head_center = Vector((0, 0, 1.58))
-    head_radius = 0.12  # Slightly larger than mesh radius to catch all verts
+    head_radius = 0.14  # Slightly larger than mesh radius to catch all verts
 
     head_vert_indices = []
     for v in mesh.vertices:
@@ -325,33 +451,34 @@ def _apply_zone_displacement(
         return
 
     # Define zone centers relative to head center (front-facing, Z-up)
+    # Scaled for head_radius=0.12 (entries pushed outward on the sphere)
     zone_offsets = {
-        "brow_inner_L": Vector((0.02, -0.08, 0.04)),
-        "brow_inner_R": Vector((-0.02, -0.08, 0.04)),
-        "brow_mid_L": Vector((0.04, -0.07, 0.04)),
-        "brow_mid_R": Vector((-0.04, -0.07, 0.04)),
-        "brow_outer_L": Vector((0.06, -0.06, 0.03)),
-        "brow_outer_R": Vector((-0.06, -0.06, 0.03)),
-        "eyelid_upper_L": Vector((0.03, -0.08, 0.02)),
-        "eyelid_upper_R": Vector((-0.03, -0.08, 0.02)),
-        "eyelid_lower_L": Vector((0.03, -0.08, 0.0)),
-        "eyelid_lower_R": Vector((-0.03, -0.08, 0.0)),
-        "cheek_L": Vector((0.06, -0.06, -0.02)),
-        "cheek_R": Vector((-0.06, -0.06, -0.02)),
-        "nose_tip": Vector((0, -0.09, 0.0)),
-        "mouth_upper": Vector((0, -0.08, -0.04)),
-        "mouth_lower": Vector((0, -0.08, -0.06)),
-        "mouth_corner_L": Vector((0.04, -0.07, -0.05)),
-        "mouth_corner_R": Vector((-0.04, -0.07, -0.05)),
-        "chin": Vector((0, -0.07, -0.08)),
-        "jaw": Vector((0, -0.05, -0.09)),
+        "brow_inner_L": Vector((0.025, 0.10, 0.05)),
+        "brow_inner_R": Vector((-0.025, 0.10, 0.05)),
+        "brow_mid_L": Vector((0.05, 0.09, 0.05)),
+        "brow_mid_R": Vector((-0.05, 0.09, 0.05)),
+        "brow_outer_L": Vector((0.075, 0.07, 0.04)),
+        "brow_outer_R": Vector((-0.075, 0.07, 0.04)),
+        "eyelid_upper_L": Vector((0.04, 0.10, 0.025)),
+        "eyelid_upper_R": Vector((-0.04, 0.10, 0.025)),
+        "eyelid_lower_L": Vector((0.04, 0.10, 0.0)),
+        "eyelid_lower_R": Vector((-0.04, 0.10, 0.0)),
+        "cheek_L": Vector((0.08, 0.07, -0.02)),
+        "cheek_R": Vector((-0.08, 0.07, -0.02)),
+        "nose_tip": Vector((0, 0.11, 0.0)),
+        "mouth_upper": Vector((0, 0.10, -0.05)),
+        "mouth_lower": Vector((0, 0.10, -0.07)),
+        "mouth_corner_L": Vector((0.05, 0.09, -0.06)),
+        "mouth_corner_R": Vector((-0.05, 0.09, -0.06)),
+        "chin": Vector((0, 0.09, -0.10)),
+        "jaw": Vector((0, 0.06, -0.11)),
     }
 
     if zone_name not in zone_offsets:
         return
 
     zone_center = head_center + zone_offsets[zone_name]
-    zone_radius = 0.025  # How wide the zone of influence is
+    zone_radius = 0.04  # Zone of influence — wide enough for visible deformation
 
     displacement = Vector((dx, dy, dz))
 
@@ -365,57 +492,116 @@ def _apply_zone_displacement(
             shape_key.data[vi].co = vert_co + displacement * weight
 
 
+def _point_to_segment_dist(p, a, b):
+    """Distance from point p to line segment a-b (all Vector)."""
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-12)))
+    proj = a + ab * t
+    return (p - proj).length
+
+
 def parent_mesh_to_armature(body_obj, arm_obj):
     """
-    Parent the body mesh to the armature with automatic weights.
+    Parent the body mesh to the armature with **manual** vertex weights.
+
+    Blender's ARMATURE_AUTO (heat diffusion) fails on our disconnected
+    primitive geometry — arm/hand segments are separate shapes, so heat
+    can't flow across gaps, causing vertices to land on wrong bones.
+
+    Instead we assign each vertex to the closest deform-bone segment,
+    giving weight 1.0.  For vertices near joints we blend between the
+    two adjacent bones so deformation is smooth.
     """
     if not HAS_BPY:
         return
 
-    # Select body, then armature
+    mesh = body_obj.data
+
+    # ── Gather all deform bones with their rest-pose head/tail ──
+    bone_segments = []   # [(bone_name, head_vec, tail_vec), ...]
+    for bone in arm_obj.data.bones:
+        if bone.use_deform:
+            bone_segments.append((
+                bone.name,
+                Vector(bone.head_local),
+                Vector(bone.tail_local),
+            ))
+
+    if not bone_segments:
+        return
+
+    # ── Create vertex groups for every deform bone ──
+    for bname, _, _ in bone_segments:
+        if bname not in body_obj.vertex_groups:
+            body_obj.vertex_groups.new(name=bname)
+
+    # ── Assign weights ──
+    # For each vertex, find the two closest bone segments and blend.
+    BLEND_RADIUS = 0.04   # Within this distance of a joint, blend 50/50
+
+    for v in mesh.vertices:
+        vpos = Vector(v.co)
+
+        # Compute distance to every bone segment
+        dists = []
+        for bname, head, tail in bone_segments:
+            d = _point_to_segment_dist(vpos, head, tail)
+            dists.append((d, bname))
+
+        dists.sort(key=lambda x: x[0])
+
+        best_d, best_bone = dists[0]
+
+        if len(dists) > 1:
+            second_d, second_bone = dists[1]
+            gap = second_d - best_d
+
+            if gap < BLEND_RADIUS and second_bone != best_bone:
+                # Blend between the two closest bones
+                # When gap=0 → equal weight; when gap=BLEND_RADIUS → all on best
+                w2 = max(0.0, 1.0 - gap / BLEND_RADIUS) * 0.5
+                w1 = 1.0 - w2
+                vg1 = body_obj.vertex_groups[best_bone]
+                vg2 = body_obj.vertex_groups[second_bone]
+                vg1.add([v.index], w1, 'REPLACE')
+                vg2.add([v.index], w2, 'REPLACE')
+                continue
+
+        # Single bone — full weight
+        vg = body_obj.vertex_groups[best_bone]
+        vg.add([v.index], 1.0, 'REPLACE')
+
+    # ── Parent mesh to armature (without auto weights) ──
     bpy.ops.object.select_all(action='DESELECT')
     body_obj.select_set(True)
     arm_obj.select_set(True)
     bpy.context.view_layer.objects.active = arm_obj
 
-    # Parent with automatic weights
-    bpy.ops.object.parent_set(type='ARMATURE_AUTO')
+    # Use ARMATURE parent type without recalculating weights
+    body_obj.parent = arm_obj
+    modifier = body_obj.modifiers.get("Armature")
+    if modifier is None:
+        modifier = body_obj.modifiers.new(name="Armature", type='ARMATURE')
+    modifier.object = arm_obj
 
 
 def setup_pose_constraints(arm_obj):
     """
-    Add IK constraints and rotation limits for natural movement.
+    Set up any necessary pose-mode settings on the armature.
+
+    NOTE: Rotation-limit constraints have been intentionally removed.
+    They triggered glTF "Baking animation because of unsupported
+    constraints" for every constrained bone, which corrupted the
+    exported animation.  The sign data already uses physically
+    reasonable rotation values, so the limits are not needed.
     """
     if not HAS_BPY or arm_obj is None:
         return
 
+    # Enter and exit pose mode to ensure the armature is properly
+    # initialised for later animation.
     bpy.context.view_layer.objects.active = arm_obj
     bpy.ops.object.mode_set(mode='POSE')
-
-    pose_bones = arm_obj.pose.bones
-
-    # Rotation limits for elbows (only bend in one direction)
-    for side in ["L", "R"]:
-        lower_arm = pose_bones.get(f"{side}_LowerArm")
-        if lower_arm:
-            constraint = lower_arm.constraints.new('LIMIT_ROTATION')
-            constraint.use_limit_x = True
-            constraint.min_x = 0
-            constraint.max_x = math.radians(150)
-            constraint.owner_space = 'LOCAL'
-
-    # Finger curl limits
-    for side in ["L", "R"]:
-        for finger in ["Thumb", "Index", "Middle", "Ring", "Pinky"]:
-            for seg in range(1, 4):
-                bone = pose_bones.get(f"{side}_{finger}_{seg}")
-                if bone:
-                    constraint = bone.constraints.new('LIMIT_ROTATION')
-                    constraint.use_limit_x = True
-                    constraint.min_x = math.radians(-10)
-                    constraint.max_x = math.radians(90)
-                    constraint.owner_space = 'LOCAL'
-
     bpy.ops.object.mode_set(mode='OBJECT')
 
 

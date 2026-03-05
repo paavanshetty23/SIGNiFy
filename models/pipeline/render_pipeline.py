@@ -111,6 +111,14 @@ def render_sign_language(
     char_result = build_character()
     armature_obj = char_result["armature"]
     mesh_obj = char_result["body"]
+
+    # Rotate the entire character 180° around Z so the face (at -Y in
+    # Blender) flips to +Y.  The glTF exporter converts Blender +Y to
+    # glTF +Z, which is the default "toward the viewer" in most GLB
+    # viewers like model-viewer, three.js, and the VS Code 3D preview.
+    import math as _m
+    armature_obj.rotation_euler[2] = _m.pi  # 180° Z
+    bpy.context.view_layer.update()
     print("[SIGNiFy] Character built successfully")
 
     # ── 3. Ensure sign registry is loaded ─────────────────────

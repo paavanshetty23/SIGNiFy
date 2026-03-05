@@ -24,15 +24,16 @@ def _ensure_bpy():
 
 
 def setup_camera(
-    distance: float = 3.0,
-    height: float = 1.2,
-    look_at_height: float = 1.0,
+    distance: float = 1.3,
+    height: float = 1.50,
+    look_at_height: float = 1.45,
 ):
     """
-    Place a camera in front of the character.
+    Place a camera in front of the character, framing the upper body.
 
-    The camera looks at the character's upper body / face, which is
-    the primary area of interest for sign language.
+    For sign language, only the face, arms, and hands matter.
+    The camera is placed close enough that the torso fills
+    the bottom and the head fills the top of frame.
 
     Args:
         distance: Distance from the character in the Y direction.
@@ -42,17 +43,19 @@ def setup_camera(
     _ensure_bpy()
 
     cam_data = bpy.data.cameras.new("SignCamera")
-    cam_data.lens = 50  # 50mm focal length — natural perspective
-    cam_data.clip_start = 0.1
+    cam_data.lens = 35  # 35mm — wider FOV to capture hand movement at sides
+    cam_data.clip_start = 0.05
     cam_data.clip_end = 100
 
     cam_obj = bpy.data.objects.new("SignCamera", cam_data)
     bpy.context.scene.collection.objects.link(cam_obj)
 
-    cam_obj.location = (0, -distance, height)
+    # Character is rotated 180° around Z, so it now faces +Y.
+    # Place the camera at +Y looking back toward the character.
+    cam_obj.location = (0, distance, height)
 
-    # Point camera at the character's upper body
-    direction = Vector((0, distance, look_at_height - height))
+    # Point camera at the character's chest/face region
+    direction = Vector((0, -distance, look_at_height - height))
     rot_quat = direction.to_track_quat("-Z", "Y")
     cam_obj.rotation_euler = rot_quat.to_euler()
 
@@ -80,8 +83,9 @@ def setup_lighting():
     key_data.size = 2.0
     key_data.color = (1.0, 0.98, 0.95)  # Slightly warm
     key_obj = bpy.data.objects.new("KeyLight", key_data)
-    key_obj.location = (2.0, -2.5, 2.5)
-    key_obj.rotation_euler = (math.radians(50), 0, math.radians(30))
+    # Lights match the character facing +Y (rotated 180° from original)
+    key_obj.location = (2.0, 2.5, 2.5)
+    key_obj.rotation_euler = (math.radians(50), 0, math.radians(150))
     bpy.context.scene.collection.objects.link(key_obj)
     lights.append(key_obj)
 
@@ -91,8 +95,8 @@ def setup_lighting():
     fill_data.size = 3.0
     fill_data.color = (0.9, 0.95, 1.0)  # Slightly cool
     fill_obj = bpy.data.objects.new("FillLight", fill_data)
-    fill_obj.location = (-2.0, -2.0, 2.0)
-    fill_obj.rotation_euler = (math.radians(50), 0, math.radians(-30))
+    fill_obj.location = (-2.0, 2.0, 2.0)
+    fill_obj.rotation_euler = (math.radians(50), 0, math.radians(-150))
     bpy.context.scene.collection.objects.link(fill_obj)
     lights.append(fill_obj)
 
@@ -102,8 +106,8 @@ def setup_lighting():
     rim_data.size = 1.5
     rim_data.color = (1.0, 1.0, 1.0)
     rim_obj = bpy.data.objects.new("RimLight", rim_data)
-    rim_obj.location = (0.5, 2.5, 2.5)
-    rim_obj.rotation_euler = (math.radians(-50), 0, math.radians(180))
+    rim_obj.location = (0.5, -2.5, 2.5)
+    rim_obj.rotation_euler = (math.radians(-50), 0, math.radians(0))
     bpy.context.scene.collection.objects.link(rim_obj)
     lights.append(rim_obj)
 

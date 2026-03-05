@@ -376,6 +376,26 @@ class SignAnimator:
 
     # ── Arm pose to bones ─────────────────────────────────────
 
+    # Palm correction: with bone roll=0, palms face down in rest pose.
+    # For sign language we need palms facing forward (-Y world).
+    # Apply a 90° Y-twist on the hand bone so the palm faces forward
+    # before any sign-specific hand rotation is layered on top.
+    _HAND_CORRECTION = {
+        "left":  Euler((0, -math.pi / 2, 0), "XYZ").to_matrix(),
+        "right": Euler((0, math.pi / 2, 0), "XYZ").to_matrix(),
+    }
+
+    # Forward bias for upper arm bones.
+    # The sign data was authored with small rotations that leave the arms
+    # in near-T-pose.  In real sign language the elbows are always well
+    # in front of the body.  We add a constant Z-axis bias (forward) and
+    # a small X-axis bias (slight upward lift) so every pose naturally
+    # brings the arms in front.
+    _UPPER_ARM_FWD_BIAS = {
+        "left":  (0.10, 0.0,  0.35),   # +X = slight lift, +Z = forward
+        "right": (0.10, 0.0, -0.35),   # Z negated for right side
+    }
+
     def _apply_arm_pose(
         self,
         arm_pose: ArmPose,
@@ -397,7 +417,23 @@ class SignAnimator:
             if bone is None:
                 continue
             bone.rotation_mode = "XYZ"
-            bone.rotation_euler = Euler(rotation, "XYZ")
+
+            # For hand bones, compose palm-correction with sign rotation
+            if bone_name == bone_map["hand"]:
+                correction = self._HAND_CORRECTION[side]
+                sign_rot = Euler(rotation, "XYZ").to_matrix()
+                final = (sign_rot @ correction).to_euler("XYZ")
+                bone.rotation_euler = final
+            elif bone_name == bone_map["upper_arm"]:
+                # Add forward bias so arms come in front of the body
+                bias = self._UPPER_ARM_FWD_BIAS[side]
+                rx = rotation[0] + bias[0]
+                ry = rotation[1] + bias[1]
+                rz = rotation[2] + bias[2]
+                bone.rotation_euler = Euler((rx, ry, rz), "XYZ")
+            else:
+                bone.rotation_euler = Euler(rotation, "XYZ")
+
             bone.keyframe_insert(data_path="rotation_euler", frame=frame)
 
     # ── Hand shapes to finger bones ───────────────────────────

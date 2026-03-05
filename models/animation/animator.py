@@ -1,0 +1,548 @@
+"""
+Core animation engine — converts sign definitions into Blender keyframes.
+
+This module is the beating heart of the rendering pipeline.  It takes a
+list of (word, sentiment) pairs, looks up sign definitions, and inserts
+keyframes on the armature and shape keys in the current Blender scene.
+
+It handles:
+- Bone rotation keyframes (arms, hands, body)
+- Shape key keyframes (facial expressions)
+- Finger pose application via hand pose lookup
+- Transitions between consecutive signs
+- Timing based on configuration
+
+Usage (inside Blender):
+    from animation.animator import SignAnimator
+    animator = SignAnimator(armature_obj, mesh_obj)
+    animator.animate_sequence([
+        {"word": "hello", "sentiment_score": 0.7, "sentiment_label": "positive"},
+        {"word": "friend", "sentiment_score": 0.5, "sentiment_label": "neutral"},
+    ])
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+try:
+    import bpy
+    from mathutils import Euler
+except ImportError:
+    bpy = None
+    Euler = None
+
+# Ensure the models/ root is on sys.path for local imports
+_models_root = __file__.rsplit("/", 2)[0] if "/" in __file__ else "."
+if _models_root not in sys.path:
+    sys.path.insert(0, _models_root)
+
+from config.settings import get_config, AppConfig
+from config.sentiment_config import get_expression, score_to_label
+from signs.sign_library import (
+    ArmPose,
+    BodyPose,
+    SignDefinition,
+    SignFrame,
+    get_registry,
+)
+from signs.hand_poses import HAND_POSES, HandPose, interpolate_hand_pose
+from animation.transitions import (
+    get_easing,
+    interpolate_arm_pose,
+    interpolate_body_pose,
+)
+from animation.facial_expressions import (
+    apply_expression_at_frame,
+    apply_head_tilt,
+    insert_periodic_blinks,
+    reset_expression,
+)
+
+
+def _ensure_bpy():
+    if bpy is None:
+        raise RuntimeError("animator module must be run inside Blender.")
+
+
+# ──────────────────────────────────────────────────────────────
+# Bone mapping helpers
+# ──────────────────────────────────────────────────────────────
+
+# Maps our arm pose fields to actual bone names
+ARM_BONE_MAP = {
+    "left": {
+        "upper_arm": "L_UpperArm",
+        "lower_arm": "L_LowerArm",
+        "hand": "L_Hand",
+    },
+    "right": {
+        "upper_arm": "R_UpperArm",
+        "lower_arm": "R_LowerArm",
+        "hand": "R_Hand",
+    },
+}
+
+BODY_BONE_MAP = {
+    "spine": "Spine",
+    "head": "Head",
+    "neck": "Neck",
+}
+
+# Finger bone name patterns (side → finger → [proximal, middle, distal])
+FINGER_BONES = {}
+for _side_label, _side_prefix in [("left", "L_"), ("right", "R_")]:
+    FINGER_BONES[_side_label] = {}
+    for _finger in ["Thumb", "Index", "Middle", "Ring", "Pinky"]:
+        FINGER_BONES[_side_label][_finger.lower()] = [
+            f"{_side_prefix}{_finger}_1",
+            f"{_side_prefix}{_finger}_2",
+            f"{_side_prefix}{_finger}_3",
+        ]
+
+
+# ──────────────────────────────────────────────────────────────
+# Animator
+# ──────────────────────────────────────────────────────────────
+
+@dataclass
+class AnimationToken:
+    """A word with its associated sentiment, ready for animation."""
+    word: str
+    sentiment_score: float = 0.0
+    sentiment_label: str = "neutral"
+    emphasis: float = 1.0
+
+
+class SignAnimator:
+    """
+    Orchestrates sign language animation on a Blender armature.
+
+    Args:
+        armature_obj: The Blender armature object.
+        mesh_obj: The Blender mesh object (body) with shape keys.
+        config: Optional AppConfig override.
+    """
+
+    def __init__(
+        self,
+        armature_obj,
+        mesh_obj,
+        config: Optional[AppConfig] = None,
+    ):
+        _ensure_bpy()
+        self.armature = armature_obj
+        self.mesh = mesh_obj
+        self.config = config or get_config()
+        self.registry = get_registry()
+
+        # Track current frame for sequential animation
+        self._current_frame = 1
+
+    # ── Public API ────────────────────────────────────────────
+
+    def animate_sequence(
+        self,
+        tokens: List[Dict],
+        start_frame: int = 1,
+    ) -> int:
+        """
+        Animate a full sequence of words with sentiment.
+
+        Args:
+            tokens: List of dicts with keys: word, sentiment_score,
+                    sentiment_label (optional), emphasis (optional).
+            start_frame: Frame to start the animation.
+
+        Returns:
+            The frame number after the last sign completes.
+        """
+        self._current_frame = start_frame
+        render = self.config.render
+        lang = self.config.language
+
+        # Reset to neutral at frame 1
+        self._set_neutral_pose(start_frame)
+        reset_expression(self.mesh, start_frame)
+
+        anim_tokens = self._parse_tokens(tokens)
+
+        for i, token in enumerate(anim_tokens):
+            sign_def = self.registry.lookup(
+                token.word,
+                language=lang.primary,
+                fallback_languages=lang.fallback_chain,
+            )
+
+            if sign_def is None:
+                # Unknown word — hold neutral briefly
+                self._current_frame += render.hold_frames
+                continue
+
+            # Calculate duration for this sign
+            frames_for_sign = int(
+                render.frames_per_sign * sign_def.duration_scale
+            )
+
+            # Apply sentiment-based tempo scaling
+            tempo = self._get_tempo_scale(token.sentiment_score)
+            frames_for_sign = int(frames_for_sign * tempo)
+            frames_for_sign = max(frames_for_sign, 8)  # minimum 8 frames
+
+            # Animate the sign
+            self._animate_sign(
+                sign_def,
+                token,
+                self._current_frame,
+                frames_for_sign,
+            )
+
+            self._current_frame += frames_for_sign
+
+            # Add hold frames
+            self._current_frame += render.hold_frames
+
+            # Add transition frames (smooth blend to next sign or neutral)
+            if i < len(anim_tokens) - 1:
+                self._current_frame += render.transition_frames
+
+        # Return to neutral at the end
+        self._set_neutral_pose(self._current_frame)
+        reset_expression(self.mesh, self._current_frame)
+
+        # Insert periodic blinks over the whole animation
+        insert_periodic_blinks(
+            self.mesh,
+            start_frame,
+            self._current_frame,
+            fps=render.fps,
+        )
+
+        return self._current_frame
+
+    # ── Internal ──────────────────────────────────────────────
+
+    def _parse_tokens(self, raw: List[Dict]) -> List[AnimationToken]:
+        """Parse raw dicts into AnimationToken objects."""
+        tokens = []
+        for item in raw:
+            word = item.get("word", item.get("text", item.get("token", "")))
+            score = float(item.get("sentiment_score", item.get("score", 0.0)))
+            label = item.get(
+                "sentiment_label",
+                item.get("label", score_to_label(score)),
+            )
+            emphasis = float(item.get("emphasis", 1.0))
+            tokens.append(AnimationToken(
+                word=word,
+                sentiment_score=score,
+                sentiment_label=label,
+                emphasis=emphasis,
+            ))
+        return tokens
+
+    def _animate_sign(
+        self,
+        sign_def: SignDefinition,
+        token: AnimationToken,
+        start_frame: int,
+        total_frames: int,
+    ):
+        """Animate a single sign definition over the given frame range."""
+        frames = sign_def.frames
+        if not frames:
+            return
+
+        for i in range(len(frames) - 1):
+            frame_a = frames[i]
+            frame_b = frames[i + 1]
+
+            # Frame range for this segment
+            seg_start = start_frame + int(frame_a.time * total_frames)
+            seg_end = start_frame + int(frame_b.time * total_frames)
+
+            if seg_end <= seg_start:
+                continue
+
+            easing = get_easing(frame_b.motion_type)
+
+            # Insert keyframes at segment boundaries
+            self._apply_sign_frame(frame_a, seg_start, token)
+
+            # For smooth motion, add intermediate keyframes
+            n_intermediates = max((seg_end - seg_start) // 4, 1)
+            for j in range(1, n_intermediates + 1):
+                t = j / n_intermediates
+                t_eased = easing(t)
+                interp_frame = seg_start + int(t * (seg_end - seg_start))
+
+                self._apply_interpolated_frame(
+                    frame_a, frame_b, t_eased, interp_frame, token
+                )
+
+        # Apply the last frame
+        last_frame = frames[-1]
+        last_frame_num = start_frame + int(last_frame.time * total_frames)
+        self._apply_sign_frame(last_frame, last_frame_num, token)
+
+    def _apply_sign_frame(
+        self,
+        sign_frame: SignFrame,
+        frame: int,
+        token: AnimationToken,
+    ):
+        """Apply a single SignFrame to the armature at the given frame."""
+        pose_bones = self.armature.pose.bones
+
+        # --- Arms ---
+        self._apply_arm_pose(
+            sign_frame.left_arm, "left", frame, pose_bones
+        )
+        self._apply_arm_pose(
+            sign_frame.right_arm, "right", frame, pose_bones
+        )
+
+        # --- Hands (finger poses) ---
+        self._apply_hand_shape(
+            sign_frame.left_hand_shape, "left", frame, pose_bones
+        )
+        self._apply_hand_shape(
+            sign_frame.right_hand_shape, "right", frame, pose_bones
+        )
+
+        # --- Body ---
+        self._apply_body_pose(sign_frame.body, frame, pose_bones)
+
+        # --- Facial expression ---
+        # Use frame's explicit expression, or sentiment-based expression
+        expr_label = sign_frame.facial_expression or token.sentiment_label
+        intensity = (
+            self.config.sentiment.expression_intensity * token.emphasis
+        )
+        apply_expression_at_frame(self.mesh, expr_label, frame, intensity)
+        apply_head_tilt(self.armature, expr_label, frame, intensity)
+
+    def _apply_interpolated_frame(
+        self,
+        frame_a: SignFrame,
+        frame_b: SignFrame,
+        t: float,
+        frame: int,
+        token: AnimationToken,
+    ):
+        """Apply an interpolated pose between two sign frames."""
+        pose_bones = self.armature.pose.bones
+
+        # Interpolate arm poses
+        left_arm = interpolate_arm_pose(frame_a.left_arm, frame_b.left_arm, t)
+        right_arm = interpolate_arm_pose(
+            frame_a.right_arm, frame_b.right_arm, t
+        )
+        self._apply_arm_pose(left_arm, "left", frame, pose_bones)
+        self._apply_arm_pose(right_arm, "right", frame, pose_bones)
+
+        # Interpolate hand shapes
+        self._apply_interpolated_hands(
+            frame_a.left_hand_shape, frame_b.left_hand_shape,
+            "left", t, frame, pose_bones,
+        )
+        self._apply_interpolated_hands(
+            frame_a.right_hand_shape, frame_b.right_hand_shape,
+            "right", t, frame, pose_bones,
+        )
+
+        # Interpolate body
+        body = interpolate_body_pose(frame_a.body, frame_b.body, t)
+        self._apply_body_pose(body, frame, pose_bones)
+
+        # Facial expression (blend between frame expressions)
+        expr_a = frame_a.facial_expression or token.sentiment_label
+        expr_b = frame_b.facial_expression or token.sentiment_label
+        intensity = (
+            self.config.sentiment.expression_intensity * token.emphasis
+        )
+
+        if expr_a == expr_b:
+            apply_expression_at_frame(self.mesh, expr_a, frame, intensity)
+        else:
+            # Blend between two different expressions
+            from animation.facial_expressions import apply_blended_expression
+            apply_blended_expression(
+                self.mesh, expr_a, expr_b, t, frame, intensity
+            )
+
+    # ── Arm pose to bones ─────────────────────────────────────
+
+    def _apply_arm_pose(
+        self,
+        arm_pose: ArmPose,
+        side: str,
+        frame: int,
+        pose_bones,
+    ):
+        """Set bone rotations for an arm pose."""
+        bone_map = ARM_BONE_MAP[side]
+
+        rotations = {
+            bone_map["upper_arm"]: arm_pose.upper_arm_rotation,
+            bone_map["lower_arm"]: arm_pose.lower_arm_rotation,
+            bone_map["hand"]: arm_pose.hand_rotation,
+        }
+
+        for bone_name, rotation in rotations.items():
+            bone = pose_bones.get(bone_name)
+            if bone is None:
+                continue
+            bone.rotation_mode = "XYZ"
+            bone.rotation_euler = Euler(rotation, "XYZ")
+            bone.keyframe_insert(data_path="rotation_euler", frame=frame)
+
+    # ── Hand shapes to finger bones ───────────────────────────
+
+    def _apply_hand_shape(
+        self,
+        shape_name: str,
+        side: str,
+        frame: int,
+        pose_bones,
+    ):
+        """Apply a named hand pose to finger bones."""
+        hand_pose = HAND_POSES.get(shape_name)
+        if hand_pose is None:
+            return
+
+        finger_bones = FINGER_BONES.get(side, {})
+        finger_data = {
+            "thumb": hand_pose.thumb,
+            "index": hand_pose.index,
+            "middle": hand_pose.middle,
+            "ring": hand_pose.ring,
+            "pinky": hand_pose.pinky,
+        }
+
+        for finger_name, finger_pose in finger_data.items():
+            bone_names = finger_bones.get(finger_name, [])
+            rotations = [
+                finger_pose.seg_1,
+                finger_pose.seg_2,
+                finger_pose.seg_3,
+            ]
+
+            for bone_name, rotation in zip(bone_names, rotations):
+                bone = pose_bones.get(bone_name)
+                if bone is None:
+                    continue
+                bone.rotation_mode = "XYZ"
+                bone.rotation_euler = Euler(rotation, "XYZ")
+                bone.keyframe_insert(
+                    data_path="rotation_euler", frame=frame
+                )
+
+    def _apply_interpolated_hands(
+        self,
+        shape_a: str,
+        shape_b: str,
+        side: str,
+        t: float,
+        frame: int,
+        pose_bones,
+    ):
+        """Interpolate between two hand shapes and apply."""
+        pose_a = HAND_POSES.get(shape_a)
+        pose_b = HAND_POSES.get(shape_b)
+
+        if pose_a is None and pose_b is None:
+            return
+        if pose_a is None:
+            pose_a = HAND_POSES.get("relaxed", pose_b)
+        if pose_b is None:
+            pose_b = HAND_POSES.get("relaxed", pose_a)
+
+        interpolated = interpolate_hand_pose(pose_a, pose_b, t)
+
+        # Build a temporary entry and apply
+        finger_bones = FINGER_BONES.get(side, {})
+        finger_data = {
+            "thumb": interpolated.thumb,
+            "index": interpolated.index,
+            "middle": interpolated.middle,
+            "ring": interpolated.ring,
+            "pinky": interpolated.pinky,
+        }
+
+        for finger_name, finger_pose in finger_data.items():
+            bone_names = finger_bones.get(finger_name, [])
+            rotations = [
+                finger_pose.seg_1,
+                finger_pose.seg_2,
+                finger_pose.seg_3,
+            ]
+            for bone_name, rotation in zip(bone_names, rotations):
+                bone = pose_bones.get(bone_name)
+                if bone is None:
+                    continue
+                bone.rotation_mode = "XYZ"
+                bone.rotation_euler = Euler(rotation, "XYZ")
+                bone.keyframe_insert(
+                    data_path="rotation_euler", frame=frame
+                )
+
+    # ── Body pose to bones ────────────────────────────────────
+
+    def _apply_body_pose(
+        self,
+        body_pose: BodyPose,
+        frame: int,
+        pose_bones,
+    ):
+        """Apply body pose rotations."""
+        rotations = {
+            BODY_BONE_MAP["spine"]: body_pose.spine_rotation,
+            BODY_BONE_MAP["head"]: body_pose.head_rotation,
+            BODY_BONE_MAP["neck"]: body_pose.neck_rotation,
+        }
+
+        for bone_name, rotation in rotations.items():
+            bone = pose_bones.get(bone_name)
+            if bone is None:
+                continue
+            bone.rotation_mode = "XYZ"
+            bone.rotation_euler = Euler(rotation, "XYZ")
+            bone.keyframe_insert(data_path="rotation_euler", frame=frame)
+
+    # ── Neutral pose ──────────────────────────────────────────
+
+    def _set_neutral_pose(self, frame: int):
+        """Set the character to a relaxed neutral pose."""
+        pose_bones = self.armature.pose.bones
+        neutral_arm = ArmPose(
+            upper_arm_rotation=(0, 0, 0),
+            lower_arm_rotation=(0.15, 0, 0),  # Slight elbow bend
+            hand_rotation=(0, 0, 0),
+        )
+        neutral_body = BodyPose()
+
+        self._apply_arm_pose(neutral_arm, "left", frame, pose_bones)
+        self._apply_arm_pose(neutral_arm, "right", frame, pose_bones)
+        self._apply_body_pose(neutral_body, frame, pose_bones)
+        self._apply_hand_shape("relaxed", "left", frame, pose_bones)
+        self._apply_hand_shape("relaxed", "right", frame, pose_bones)
+
+    # ── Tempo scaling ─────────────────────────────────────────
+
+    def _get_tempo_scale(self, sentiment_score: float) -> float:
+        """
+        Adjust animation tempo based on sentiment.
+
+        Positive → slightly faster (energetic)
+        Negative → slightly slower (deliberate)
+        """
+        scale_range = self.config.sentiment.tempo_scale_range
+        mid = (scale_range[0] + scale_range[1]) / 2
+        half_range = (scale_range[1] - scale_range[0]) / 2
+
+        # Map score (−1 to +1) → tempo (slower for negative, faster for positive)
+        return mid - sentiment_score * half_range * 0.5

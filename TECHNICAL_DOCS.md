@@ -705,6 +705,32 @@ test('renders upload button', () => {
 - [ ] Monitoring dashboards
 - [ ] Cost optimization
 
+## Render Pipeline Notes (2026-04)
+
+### Lookup Robustness
+- The render pipeline now normalizes tokens before animation orchestration.
+- Normalization currently includes:
+   - lowercasing and phrase rewrite hooks (for example, "united states" -> "usa")
+   - lightweight lemma generation (for example, "made" -> "make")
+   - stopword and non-sign POS filtering for common filler tokens
+- Registry lookup tries candidate forms in order: original token, then lemma, then configured language fallback chain.
+
+### Unknown-Word Policy
+- Unknown words are no longer dropped silently during animation.
+- When no sign is found and fingerspelling is enabled, the animator now emits a readable fingerspelling fallback sequence.
+- Pacing controls are configurable in settings:
+   - `render.fingerspelling_frames_per_char`
+   - `render.fingerspelling_hold_frames`
+
+### Vocabulary Expansion Workflow
+- Add new signs in the language pack file (for ISL: `models/signs/isl_signs.py`).
+- Include key aliases for inflections and common variants.
+- Register the sign in `ALL_ISL_SIGNS`.
+- Add or update regression tests in `models/pipeline/test_render_pipeline_lookup.py` for:
+   - lemma resolution
+   - fallback-chain behavior
+   - sentence-level coverage of critical examples
+
 ## Troubleshooting Guide
 
 ### Common Issues

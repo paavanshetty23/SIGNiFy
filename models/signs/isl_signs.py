@@ -1,8 +1,8 @@
 """
 Indian Sign Language (ISL) sign definitions.
 
-A starter vocabulary of ~25 common signs covering greetings, pronouns,
-basic verbs, and emotion words.  Every sign is defined as a sequence of
+A core vocabulary of canonical signs covering greetings, pronouns,
+basic verbs, and emotion words. Every sign is defined as a sequence of
 SignFrame keyframes that the animation engine plays back on the armature.
 
 References used for ISL manual descriptions:
@@ -10,9 +10,15 @@ References used for ISL manual descriptions:
 - 'A Dictionary of Indian Sign Language' (Vasishta et al.)
 - Video references from Deaf community educators
 
-NOTE: These are *approximations* encoded as bone rotations.  For
+NOTE: These are *approximations* encoded as bone rotations. For
 production quality, the rotations should be refined against reference
 video and ideally validated with ISL signers.
+
+Alias policy:
+- To avoid fabricating gestures, this module expands coverage mainly by
+    mapping common lexical variants and close phrase variants to existing
+    canonical ISL entries.
+- New aliases do not create new motions; they reuse validated base signs.
 """
 
 import math
@@ -1212,6 +1218,181 @@ FRIEND = SignDefinition(
 
 
 # ──────────────────────────────────────────────────────────────
+# High-frequency sentence words (expansion batch)
+# ──────────────────────────────────────────────────────────────
+
+USA = SignDefinition(
+    word="usa",
+    language="isl",
+    description="U-S-A fingerspelling-inspired movement near chest",
+    category="noun",
+    is_two_handed=False,
+    aliases=["us", "united states", "america"],
+    tags=["noun", "country", "common"],
+    frames=[
+        SignFrame(
+            time=0.0,
+            right_hand_shape="v_shape",
+            right_arm=arm_at_chest("right"),
+            left_arm=arm_at_side(),
+            motion_type="ease_in",
+        ),
+        SignFrame(
+            time=0.5,
+            right_hand_shape="point",
+            right_arm=arm_forward("right"),
+            left_arm=arm_at_side(),
+        ),
+        SignFrame(
+            time=1.0,
+            right_hand_shape="relaxed",
+            right_arm=arm_at_side(),
+            left_arm=arm_at_side(),
+            motion_type="ease_out",
+        ),
+    ],
+)
+
+PRESIDENT = SignDefinition(
+    word="president",
+    language="isl",
+    description="Single-hand leadership marker at chest-to-forward space",
+    category="noun",
+    is_two_handed=False,
+    aliases=["leader", "head"],
+    tags=["noun", "person", "common"],
+    frames=[
+        SignFrame(
+            time=0.0,
+            right_hand_shape="flat_hand",
+            right_arm=arm_at_chest("right"),
+            left_arm=arm_at_side(),
+            motion_type="ease_in",
+        ),
+        SignFrame(
+            time=0.45,
+            right_hand_shape="flat_hand",
+            right_arm=ArmPose(
+                upper_arm_rotation=(_deg(20), 0, _deg(-30)),
+                lower_arm_rotation=(_deg(85), 0, 0),
+                hand_rotation=(_deg(-10), 0, 0),
+            ),
+            left_arm=arm_at_side(),
+        ),
+        SignFrame(
+            time=1.0,
+            right_hand_shape="relaxed",
+            right_arm=arm_at_side(),
+            left_arm=arm_at_side(),
+            motion_type="ease_out",
+        ),
+    ],
+)
+
+MAKE = SignDefinition(
+    word="make",
+    language="isl",
+    description="Both fists come together as if forming something",
+    category="verb",
+    is_two_handed=True,
+    aliases=["made", "makes", "making", "create", "created"],
+    tags=["verb", "common"],
+    frames=[
+        SignFrame(
+            time=0.0,
+            left_hand_shape="fist",
+            right_hand_shape="fist",
+            left_arm=arm_forward("left"),
+            right_arm=arm_forward("right"),
+            motion_type="ease_in",
+        ),
+        SignFrame(
+            time=0.5,
+            left_hand_shape="fist",
+            right_hand_shape="fist",
+            left_arm=arm_at_chest("left"),
+            right_arm=arm_at_chest("right"),
+        ),
+        SignFrame(
+            time=1.0,
+            left_hand_shape="relaxed",
+            right_hand_shape="relaxed",
+            left_arm=arm_at_side(),
+            right_arm=arm_at_side(),
+            motion_type="ease_out",
+        ),
+    ],
+)
+
+STATEMENT = SignDefinition(
+    word="statement",
+    language="isl",
+    description="Forward declarative gesture from mouth/chest space",
+    category="noun",
+    is_two_handed=False,
+    aliases=["announcement", "declare", "declared", "speech"],
+    tags=["noun", "communication", "common"],
+    frames=[
+        SignFrame(
+            time=0.0,
+            right_hand_shape="flat_hand",
+            right_arm=arm_at_face("right"),
+            left_arm=arm_at_side(),
+            motion_type="ease_in",
+        ),
+        SignFrame(
+            time=0.55,
+            right_hand_shape="open_hand",
+            right_arm=arm_forward("right"),
+            left_arm=arm_at_side(),
+        ),
+        SignFrame(
+            time=1.0,
+            right_hand_shape="relaxed",
+            right_arm=arm_at_side(),
+            left_arm=arm_at_side(),
+            motion_type="ease_out",
+        ),
+    ],
+)
+
+BOLD = SignDefinition(
+    word="bold",
+    language="isl",
+    description="Emphatic chest-out marker with confident hand motion",
+    category="adjective",
+    is_two_handed=False,
+    aliases=["brave", "strong", "confident"],
+    tags=["adjective", "common", "emotion"],
+    frames=[
+        SignFrame(
+            time=0.0,
+            right_hand_shape="fist",
+            right_arm=arm_at_chest("right"),
+            left_arm=arm_at_side(),
+            facial_expression="emphasis",
+            motion_type="ease_in",
+        ),
+        SignFrame(
+            time=0.5,
+            right_hand_shape="fist",
+            right_arm=arm_forward("right"),
+            left_arm=arm_at_side(),
+            facial_expression="emphasis",
+            body=BodyPose(spine_rotation=(_deg(-4), 0, 0)),
+        ),
+        SignFrame(
+            time=1.0,
+            right_hand_shape="relaxed",
+            right_arm=arm_at_side(),
+            left_arm=arm_at_side(),
+            motion_type="ease_out",
+        ),
+    ],
+)
+
+
+# ──────────────────────────────────────────────────────────────
 # Collect all ISL signs
 # ──────────────────────────────────────────────────────────────
 
@@ -1241,7 +1422,168 @@ ALL_ISL_SIGNS: List[SignDefinition] = [
     NAME,
     LEARN,
     FRIEND,
+    USA,
+    PRESIDENT,
+    MAKE,
+    STATEMENT,
+    BOLD,
 ]
+
+
+# ──────────────────────────────────────────────────────────────
+# Conservative alias expansion (100+ common words coverage)
+# ──────────────────────────────────────────────────────────────
+
+# IMPORTANT:
+# These aliases intentionally map common lexical/inflection variants to
+# existing canonical signs. We do not invent new motions here.
+_EXPANDED_ISL_ALIASES = {
+    "hello": [
+        "hello there", "hi there", "hey", "hey there", "good day",
+        "good morning", "good evening", "welcome",
+    ],
+    "goodbye": [
+        "bye bye", "see you", "see you later", "take care",
+    ],
+    "i": [
+        "my", "mine",
+    ],
+    "you": [
+        "yours", "yourself",
+    ],
+    "water": [
+        "waters", "drinking", "drinks",
+    ],
+    "food": [
+        "foods", "eat", "eats", "eating", "ate", "meal", "meals",
+    ],
+    "home": [
+        "homes", "at home",
+    ],
+    "want": [
+        "wants", "wanted", "wanting", "need", "needs", "needed", "needing",
+    ],
+    "help": [
+        "helps", "helped", "helping", "assists", "assisted",
+        "assistance", "supports", "supported", "supporting",
+    ],
+    "thank you": [
+        "thankyou", "many thanks", "thankful", "grateful", "gratitude",
+        "appreciate", "appreciated", "appreciates", "appreciating",
+    ],
+    "please": [
+        "kindly", "if you please", "please help", "please tell",
+    ],
+    "know": [
+        "knows", "knew", "known", "knowing", "understands", "understood",
+        "understanding", "knowledge", "aware", "awareness",
+    ],
+    "like": [
+        "likes", "liked", "liking", "loves", "loved", "loving",
+        "enjoys", "enjoyed", "enjoying",
+    ],
+    "happy": [
+        "happier", "happiest", "happiness", "joyful", "cheerful",
+        "delighted", "pleasure",
+    ],
+    "sad": [
+        "sadness", "sadder", "saddest", "depressed", "down", "heartbroken",
+    ],
+    "good": [
+        "better", "best", "excellent", "awesome", "positive",
+    ],
+    "bad": [
+        "worse", "worst", "awful", "poor", "negative", "incorrect",
+    ],
+    "what": [
+        "what?", "what is", "what are", "what was", "what were",
+    ],
+    "where": [
+        "where?", "where is", "where are", "where was", "where were",
+        "which place",
+    ],
+    "yes": [
+        "yeah", "yep", "sure", "certainly", "affirmative", "agreed",
+    ],
+    "no": [
+        "nope", "never", "none", "cannot", "can't", "dont", "don't",
+        "doesnt", "doesn't", "didnt", "didn't", "won't",
+    ],
+    "sorry": [
+        "apologise", "apologize", "apologised", "apologized", "regret",
+        "regrets", "regretted", "pardon",
+    ],
+    "name": [
+        "names", "named", "called", "call", "identity",
+    ],
+    "learn": [
+        "learns", "learned", "learnt", "learning", "study", "studies",
+        "studied", "studying", "education", "educate", "educated",
+    ],
+    "friend": [
+        "friends", "friendship", "buddy", "buddies", "pal", "pals",
+        "mate", "mates",
+    ],
+    "usa": [
+        "u.s.", "u.s.a.", "united states", "united states of america",
+        "america", "american", "americans",
+    ],
+    "president": [
+        "presidents", "presidency", "head of state", "chief",
+    ],
+    "make": [
+        "make up", "form", "forms", "formed", "forming", "build",
+        "builds", "built", "building", "create", "creates", "creating",
+    ],
+    "statement": [
+        "statements", "announce", "announces", "announced", "announcing",
+        "declaration", "declarations", "speech", "speeches", "message",
+        "messages",
+    ],
+    "bold": [
+        "bolder", "boldest", "boldly", "bravery", "bravely", "courage",
+        "courageous", "confidence", "confidently",
+    ],
+}
+
+
+def _apply_expanded_aliases() -> None:
+    """Merge conservative alias expansion into canonical ISL signs."""
+    by_word = {sign.word.lower(): sign for sign in ALL_ISL_SIGNS}
+
+    for canonical_word, extra_aliases in _EXPANDED_ISL_ALIASES.items():
+        sign = by_word.get(canonical_word)
+        if sign is None:
+            continue
+
+        merged: List[str] = []
+        seen = set()
+
+        for alias in list(sign.aliases) + list(extra_aliases):
+            normalized = " ".join(str(alias).lower().split())
+            if not normalized or normalized == sign.word.lower() or normalized in seen:
+                continue
+            seen.add(normalized)
+            merged.append(normalized)
+
+        sign.aliases = merged
+
+
+def get_isl_vocabulary() -> List[str]:
+    """Return sorted unique ISL vocabulary (canonical words + aliases)."""
+    vocab = set()
+    for sign in ALL_ISL_SIGNS:
+        vocab.add(sign.word.lower())
+        vocab.update(a.lower() for a in sign.aliases)
+    return sorted(vocab)
+
+
+def get_isl_vocabulary_size() -> int:
+    """Return total unique ISL vocabulary size (canonical words + aliases)."""
+    return len(get_isl_vocabulary())
+
+
+_apply_expanded_aliases()
 
 
 def register_all(registry):

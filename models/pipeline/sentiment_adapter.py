@@ -194,14 +194,21 @@ class SimpleSentimentAnalyzer:
 # ──────────────────────────────────────────────────────────────
 
 def create_sentiment_adapter(
-    backend: str = "simple"
+    backend: str = "lexicon"
 ) -> SentimentAnalyzerProtocol:
     """
     Factory function to create the appropriate sentiment analyzer.
 
     Args:
-        backend: "neutral" (all neutral), "simple" (keyword-based),
-                 or a future real backend name.
+        backend: Which analyzer backend to use.
+            - "lexicon"  — Production lexicon-based analyzer with 500+ words,
+                           negation handling, intensifiers, phrase matching.
+                           (DEFAULT)
+            - "auto"     — Automatically picks the best available backend.
+                           Uses lexicon + NLP enrichment if spaCy/NLTK
+                           are installed, otherwise lexicon-only.
+            - "simple"   — Legacy keyword-based analyzer (dev/testing).
+            - "neutral"  — All-neutral mock (dev/testing).
 
     Returns:
         An object conforming to SentimentAnalyzerProtocol.
@@ -210,11 +217,16 @@ def create_sentiment_adapter(
         return NeutralSentimentAnalyzer()
     elif backend == "simple":
         return SimpleSentimentAnalyzer()
+    elif backend == "lexicon":
+        from pipeline.sentiment_engine import LexiconSentimentAnalyzer
+        return LexiconSentimentAnalyzer(enable_nlp=False)
+    elif backend == "auto":
+        from pipeline.sentiment_engine import AutoSentimentAnalyzer
+        return AutoSentimentAnalyzer()
     else:
         raise ValueError(
             f"Unknown sentiment backend: '{backend}'. "
-            f"Available: 'neutral', 'simple'. "
-            f"When the real analyzer is built, add it here."
+            f"Available: 'lexicon', 'auto', 'simple', 'neutral'."
         )
 
 
@@ -240,7 +252,9 @@ def tokens_from_dict_list(data: List[Dict]) -> List[SentimentToken]:
             sentiment_label=str(label),
             confidence=float(item.get("confidence", 1.0)),
             pos_tag=str(item.get("pos_tag", "")),
+            is_negated=bool(item.get("is_negated", False)),
             emphasis=float(item.get("emphasis", 0.0)),
+            entity_type=str(item.get("entity_type", "")),
             metadata=item.get("metadata", {}),
         ))
 

@@ -49,6 +49,83 @@ from pipeline.sentiment_adapter import (
 )
 
 
+STOPWORDS = {
+    "a", "an", "the", "and", "or", "but", "if", "to", "of", "in", "on",
+    "for", "at", "by", "with", "from", "as", "is", "am", "are", "was",
+    "were", "be", "been", "being",
+}
+
+NON_SIGN_POS_TAGS = {"DET", "AUX", "PART", "PUNCT", "CCONJ", "SCONJ"}
+
+LEMMA_OVERRIDES = {
+    "made": "make",
+    "making": "make",
+    "makes": "make",
+    "statements": "statement",
+    "countries": "country",
+}
+
+PHRASE_REWRITES = {
+    "united states": "usa",
+}
+
+
+def _simple_lemma(token: str) -> str:
+    """Best-effort lemmatization without external dependencies."""
+    w = token.lower().strip()
+    if not w:
+        return ""
+
+    if w in LEMMA_OVERRIDES:
+        return LEMMA_OVERRIDES[w]
+
+    if len(w) > 4 and w.endswith("ies"):
+        return w[:-3] + "y"
+    if len(w) > 4 and w.endswith("ing"):
+        return w[:-3]
+    if len(w) > 3 and w.endswith("ed"):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("es"):
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s"):
+        return w[:-1]
+    return w
+
+
+def _normalize_tokens_for_render(words: List[Dict]) -> List[Dict]:
+    """Normalize render tokens and filter non-sign filler tokens."""
+    normalized: List[Dict] = []
+
+    for item in words:
+        raw_word = str(item.get("word", item.get("text", ""))).strip()
+        if not raw_word:
+            continue
+
+        phrase = " ".join(raw_word.lower().split())
+        if phrase in PHRASE_REWRITES:
+            phrase = PHRASE_REWRITES[phrase]
+
+        token = phrase
+        lemma = _simple_lemma(token)
+        pos_tag = str(item.get("pos_tag", "")).upper()
+        is_stopword = (
+            token in STOPWORDS and " " not in token
+        ) or pos_tag in NON_SIGN_POS_TAGS
+
+        if is_stopword and item.get("entity_type") not in {"PERSON", "ORG", "GPE"}:
+            continue
+
+        out = dict(item)
+        out["word"] = token
+        out["lemma"] = lemma
+        out["original_word"] = raw_word
+        out["normalized_word"] = token
+        out["is_stopword"] = is_stopword
+        normalized.append(out)
+
+    return normalized
+
+
 def _ensure_bpy():
     if bpy is None:
         raise RuntimeError(
@@ -117,7 +194,7 @@ def render_sign_language(
     # glTF +Z, which is the default "toward the viewer" in most GLB
     # viewers like model-viewer, three.js, and the VS Code 3D preview.
     import math as _m
-    armature_obj.rotation_euler[2] = _m.pi  # 180° Z
+    armature_obj.rotation_euler[2] = _m.pi  # 180° Z — front-facing
     bpy.context.view_layer.update()
     print("[SIGNiFy] Character built successfully")
 
@@ -126,17 +203,57 @@ def render_sign_language(
     registry = get_registry()
     print(f"[SIGNiFy] Sign registry: {registry.stats()}")
 
-    # ── 4. Check which words have signs ───────────────────────
+    # ── 4. Normalize words and check which have signs ─────────
+    normalized_words = _normalize_tokens_for_render(words)
+
     signs_found = 0
     signs_missing = []
-    for item in words:
-        word = item.get("word", item.get("text", ""))
-        if registry.lookup(word, language, config.language.fallback_chain):
-            signs_found += 1
-        else:
-            signs_missing.append(word)
+    animation_words: List[Dict] = []
 
-    print(f"[SIGNiFy] Signs found: {signs_found}/{len(words)}")
+    for item in normalized_words:
+        word = item.get("word", item.get("text", ""))
+        lemma = item.get("lemma", "")
+        sign_def, resolved_word, resolved_language = registry.lookup_candidates(
+            [word, lemma],
+            language,
+            config.language.fallback_chain,
+        )
+
+        if sign_def:
+            item["resolved_word"] = resolved_word
+            item["resolved_language"] = resolved_language
+            signs_found += 1
+            animation_words.append(item)
+            continue
+
+        # Phrase-aware fallback: if phrase has no direct sign, split it into words.
+        if " " in word:
+            parts = [p for p in word.split() if p]
+            for part in parts:
+                sub_item = dict(item)
+                sub_item["word"] = part
+                sub_item["lemma"] = _simple_lemma(part)
+
+                sub_sign, sub_resolved_word, sub_resolved_language = registry.lookup_candidates(
+                    [sub_item["word"], sub_item["lemma"]],
+                    language,
+                    config.language.fallback_chain,
+                )
+
+                if sub_sign:
+                    sub_item["resolved_word"] = sub_resolved_word
+                    sub_item["resolved_language"] = sub_resolved_language
+                    signs_found += 1
+                else:
+                    signs_missing.append(part)
+
+                animation_words.append(sub_item)
+            continue
+
+        signs_missing.append(word)
+        animation_words.append(item)
+
+    print(f"[SIGNiFy] Signs found: {signs_found}/{len(animation_words)}")
     if signs_missing:
         print(f"[SIGNiFy] Missing signs: {signs_missing}")
 
@@ -144,7 +261,7 @@ def render_sign_language(
     print("[SIGNiFy] Animating...")
     from animation.animator import SignAnimator
     animator = SignAnimator(armature_obj, mesh_obj, config)
-    final_frame = animator.animate_sequence(words, start_frame=1)
+    final_frame = animator.animate_sequence(animation_words, start_frame=1)
     print(f"[SIGNiFy] Animation complete: {final_frame} frames")
 
     # ── 6. Setup scene ────────────────────────────────────────
@@ -211,31 +328,40 @@ def render_from_text(
     text: str,
     output_path: Optional[str] = None,
     language: str = "isl",
-    sentiment_mode: str = "simple",
+    sentiment_mode: str = "lexicon",
 ) -> Dict:
     """
     Convenience: render from plain text using the built-in sentiment adapter.
 
-    This splits the text into words, runs the simple sentiment analyzer,
-    and renders the result.
+    This splits the text into words, runs sentiment analysis, and renders
+    the result. The default backend ("lexicon") provides production-quality
+    analysis with negation handling, intensifiers, and phrase matching.
 
     Args:
         text: Plain text to render as sign language.
         output_path: Output file path.
         language: Sign language code.
-        sentiment_mode: "simple" or "neutral".
+        sentiment_mode: Analyzer backend — "lexicon" (default), "auto",
+                        "simple", or "neutral".
     """
     adapter = create_sentiment_adapter(sentiment_mode)
     result = adapter.analyze(text)
 
-    words = [
-        {
-            "word": tok.word,
-            "sentiment_score": tok.score,
-            "sentiment_label": tok.label,
-            "emphasis": tok.emphasis,
-        }
-        for tok in result.tokens
-    ]
+    words = []
+    for tok in result.tokens:
+        # Multiword phrase tokens (e.g., "nice to meet you") need to be
+        # split back into individual words for sign lookup, while each
+        # word inherits the phrase's sentiment data for facial expressions.
+        sub_words = tok.word.split()
+        for sw in sub_words:
+            words.append({
+                "word": sw,
+                "sentiment_score": tok.score,
+                "sentiment_label": tok.label,
+                "emphasis": tok.emphasis,
+                "confidence": tok.confidence,
+                "is_negated": tok.is_negated,
+                "entity_type": tok.entity_type,
+            })
 
     return render_sign_language(words, output_path=output_path, language=language)

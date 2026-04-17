@@ -119,6 +119,31 @@ EXPRESSION_MAPPINGS: Dict[str, FacialExpressionMapping] = {
         blink_rate=0.3,
         transition_speed=2,
     ),
+
+    "concerned": FacialExpressionMapping(
+        shape_keys={
+            "brow_furrow": 0.4,
+            "brow_raise": 0.2,
+            "mouth_down": 0.15,
+            "eye_squint": 0.1,
+        },
+        head_tilt_z=0.08,
+        blink_rate=1.1,
+        transition_speed=6,
+    ),
+
+    "anger": FacialExpressionMapping(
+        shape_keys={
+            "brow_furrow": 0.8,
+            "brow_lower": 0.7,
+            "eye_squint": 0.5,
+            "mouth_down": 0.3,
+            "frown": 0.6,
+        },
+        head_tilt_x=0.05,
+        blink_rate=1.5,
+        transition_speed=3,
+    ),
 }
 
 
@@ -198,3 +223,36 @@ def interpolate_expressions(
             expr_a.transition_speed + (expr_b.transition_speed - expr_a.transition_speed) * factor
         ),
     )
+
+
+def supported_labels() -> List[str]:
+    """
+    Return all sentiment labels that have expression mappings.
+
+    Useful for validating that the analyzer only emits known labels.
+    """
+    return list(EXPRESSION_MAPPINGS.keys())
+
+
+def label_to_expression_priority() -> Dict[str, int]:
+    """
+    Return priority ordering for label conflict resolution.
+
+    Lower number = higher priority (takes precedence when multiple
+    labels could apply to the same token/sentence).
+
+    Priority order:
+      question > emphasis > surprise > anger > score-based labels
+    """
+    return {
+        "question":      0,
+        "emphasis":      1,
+        "surprise":      2,
+        "anger":         3,
+        "very_negative": 4,
+        "very_positive": 5,
+        "negative":      6,
+        "positive":      7,
+        "concerned":     8,
+        "neutral":       9,
+    }

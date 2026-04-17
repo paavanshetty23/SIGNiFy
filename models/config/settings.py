@@ -24,10 +24,13 @@ class RenderSettings:
     transition_frames: int = 8       # Frames for inter-sign transitions
     hold_frames: int = 6             # Frames to hold at sign apex
     rest_frames: int = 10            # Frames for rest pose between sentences
+    fingerspelling_frames_per_char: int = 9  # Per-character pacing for unknown words
+    fingerspelling_hold_frames: int = 4       # Hold on final spelled character
 
     # Character
     character_scale: float = 1.0
     character_position: tuple = (0.0, 0.0, 0.0)
+    character_yaw_degrees: float = 0.0  # Z-axis rotation for front-facing control
 
     # Scene
     background_color: tuple = (0.15, 0.15, 0.18, 1.0)  # Dark neutral
@@ -103,9 +106,15 @@ class SentimentSettings:
         default_factory=lambda: [
             "very_positive", "positive", "neutral",
             "negative", "very_negative",
-            "question", "emphasis", "surprise"
+            "question", "emphasis", "surprise",
+            "concerned", "anger"
         ]
     )
+
+    # Analyzer backend selection
+    sentiment_backend: str = "lexicon"     # "lexicon", "auto", "simple", "neutral"
+    enable_nlp_enrichment: bool = True     # attempt NLP enrichment if libs available
+    negation_window_size: int = 3          # tokens ahead affected by a negation word
 
     # Convenience properties used by the animation engine
     @property

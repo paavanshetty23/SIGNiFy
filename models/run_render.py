@@ -75,9 +75,9 @@ def main():
     )
     parser.add_argument(
         "--sentiment-mode",
-        default="simple",
-        choices=["simple", "neutral"],
-        help="Sentiment analysis mode for --text input (default: simple)",
+        default="lexicon",
+        choices=["lexicon", "auto", "simple", "neutral"],
+        help="Sentiment analysis mode for --text input (default: lexicon)",
     )
     parser.add_argument(
         "--list-signs",

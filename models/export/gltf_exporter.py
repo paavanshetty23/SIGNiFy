@@ -95,6 +95,7 @@ def export_glb(
         # Extras
         "export_extras": True,
         "export_lights": False,
+        "export_cameras": True,  # Export scene camera for viewer use
     }
 
     bpy.ops.export_scene.gltf(**export_kwargs)
@@ -143,6 +144,7 @@ def export_gltf(
         "export_morph_tangent": False,
         "export_extras": True,
         "export_lights": False,
+        "export_cameras": True,  # Export scene camera for viewer use
     }
 
     bpy.ops.export_scene.gltf(**export_kwargs)

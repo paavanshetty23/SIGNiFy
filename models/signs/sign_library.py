@@ -157,7 +157,37 @@ class SignRegistry:
         3. Exact match in fallback languages
         4. Returns None if not found anywhere
         """
-        word_lower = word.lower().strip()
+        sign_def, _, _ = self.lookup_candidates(
+            word_candidates=[word],
+            language=language,
+            fallback_languages=fallback_languages,
+        )
+        return sign_def
+
+    def lookup_candidates(
+        self,
+        word_candidates: List[str],
+        language: str = "isl",
+        fallback_languages: Optional[List[str]] = None,
+    ) -> Tuple[Optional[SignDefinition], str, str]:
+        """
+        Look up a sign by trying candidate words in language fallback order.
+
+        Args:
+            word_candidates: Candidate tokens ordered by preference
+                (for example, [original, lemma]).
+            language: Primary language code.
+            fallback_languages: Optional language fallback chain.
+
+        Returns:
+            Tuple: (sign_definition_or_none, matched_candidate, matched_language)
+        """
+        normalized_candidates = [
+            c.lower().strip() for c in word_candidates if c and c.strip()
+        ]
+
+        if not normalized_candidates:
+            return None, "", ""
 
         if fallback_languages is None:
             fallback_languages = ["bsl", "asl"]
@@ -167,18 +197,19 @@ class SignRegistry:
             l.lower() for l in fallback_languages if l.lower() != language.lower()
         ]
 
-        for lang in search_order:
-            # Direct match
-            if lang in self._signs and word_lower in self._signs[lang]:
-                return self._signs[lang][word_lower]
+        for candidate in normalized_candidates:
+            for lang in search_order:
+                # Direct match
+                if lang in self._signs and candidate in self._signs[lang]:
+                    return self._signs[lang][candidate], candidate, lang
 
-            # Alias match
-            if lang in self._alias_map and word_lower in self._alias_map[lang]:
-                canonical = self._alias_map[lang][word_lower]
-                if lang in self._signs and canonical in self._signs[lang]:
-                    return self._signs[lang][canonical]
+                # Alias match
+                if lang in self._alias_map and candidate in self._alias_map[lang]:
+                    canonical = self._alias_map[lang][candidate]
+                    if lang in self._signs and canonical in self._signs[lang]:
+                        return self._signs[lang][canonical], canonical, lang
 
-        return None
+        return None, "", ""
 
     def get_all_words(self, language: str = "isl") -> List[str]:
         """Get all registered words for a language."""

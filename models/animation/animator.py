@@ -47,6 +47,8 @@ from signs.sign_library import (
     BodyPose,
     SignDefinition,
     SignFrame,
+    arm_at_chest,
+    arm_at_side,
     get_registry,
 )
 from signs.hand_poses import HAND_POSES, HandPose, interpolate_hand_pose
@@ -112,6 +114,13 @@ for _side_label, _side_prefix in [("left", "L_"), ("right", "R_")]:
 class AnimationToken:
     """A word with its associated sentiment, ready for animation."""
     word: str
+    lemma: str = ""
+    original_word: str = ""
+    pos_tag: str = ""
+    is_stopword: bool = False
+    resolved_word: str = ""
+    resolved_language: str = ""
+    is_fingerspelled: bool = False
     sentiment_score: float = 0.0
     sentiment_label: str = "neutral"
     emphasis: float = 1.0
@@ -171,15 +180,31 @@ class SignAnimator:
         anim_tokens = self._parse_tokens(tokens)
 
         for i, token in enumerate(anim_tokens):
-            sign_def = self.registry.lookup(
-                token.word,
+            lookup_candidates = [token.word]
+            if token.lemma and token.lemma != token.word:
+                lookup_candidates.append(token.lemma)
+
+            sign_def, resolved_word, resolved_language = self.registry.lookup_candidates(
+                word_candidates=lookup_candidates,
                 language=lang.primary,
                 fallback_languages=lang.fallback_chain,
             )
 
+            token.resolved_word = resolved_word
+            token.resolved_language = resolved_language
+
             if sign_def is None:
-                # Unknown word — hold neutral briefly
-                self._current_frame += render.hold_frames
+                if self.config.language.enable_fingerspelling:
+                    self._current_frame = self._animate_fingerspelling(
+                        token,
+                        start_frame=self._current_frame,
+                    )
+                    token.is_fingerspelled = True
+                else:
+                    # Unknown word — hold neutral briefly
+                    self._current_frame += render.hold_frames
+                if i < len(anim_tokens) - 1:
+                    self._current_frame += render.transition_frames
                 continue
 
             # Calculate duration for this sign
@@ -238,11 +263,66 @@ class SignAnimator:
             emphasis = float(item.get("emphasis", 1.0))
             tokens.append(AnimationToken(
                 word=word,
+                lemma=str(item.get("lemma", "")),
+                original_word=str(item.get("original_word", word)),
+                pos_tag=str(item.get("pos_tag", "")),
+                is_stopword=bool(item.get("is_stopword", False)),
+                resolved_word=str(item.get("resolved_word", "")),
+                resolved_language=str(item.get("resolved_language", "")),
                 sentiment_score=score,
                 sentiment_label=label,
                 emphasis=emphasis,
             ))
         return tokens
+
+    def _animate_fingerspelling(self, token: AnimationToken, start_frame: int) -> int:
+        """Animate an unknown token by spelling it out with handshape changes."""
+        render = self.config.render
+        pose_bones = self.armature.pose.bones
+        arm_pose = arm_at_chest("right")
+
+        frames_per_char = max(int(getattr(render, "fingerspelling_frames_per_char", 9)), 4)
+        hold_frames = max(int(getattr(render, "fingerspelling_hold_frames", 4)), 0)
+
+        # Group letters into buckets mapped to available handshapes.
+        char_shape_map = {
+            "a": "fist", "b": "flat_hand", "c": "c_shape", "d": "point",
+            "e": "o_shape", "f": "o_shape", "g": "point", "h": "v_shape",
+            "i": "point", "j": "point", "k": "v_shape", "l": "point",
+            "m": "fist", "n": "fist", "o": "o_shape", "p": "point",
+            "q": "point", "r": "v_shape", "s": "s_shape", "t": "fist",
+            "u": "v_shape", "v": "v_shape", "w": "open_hand", "x": "point",
+            "y": "y_shape", "z": "point",
+            "0": "fist", "1": "point", "2": "v_shape", "3": "open_hand",
+            "4": "open_hand", "5": "open_hand", "6": "o_shape", "7": "v_shape",
+            "8": "c_shape", "9": "fist",
+        }
+
+        current = start_frame
+        clean_chars = [ch.lower() for ch in token.word if ch.isalnum()]
+        if not clean_chars:
+            return start_frame + render.hold_frames
+
+        for ch in clean_chars:
+            shape_name = char_shape_map.get(ch, "relaxed")
+            self._apply_arm_pose(arm_pose, "right", current, pose_bones)
+            self._apply_arm_pose(arm_at_side(), "left", current, pose_bones)
+            self._apply_hand_shape(shape_name, "right", current, pose_bones)
+            self._apply_hand_shape("relaxed", "left", current, pose_bones)
+            apply_expression_at_frame(
+                self.mesh,
+                token.sentiment_label,
+                current,
+                self.config.sentiment.expression_intensity * token.emphasis,
+            )
+
+            current += frames_per_char
+
+        # Hold final letter briefly for readability.
+        if hold_frames > 0:
+            current += hold_frames
+
+        return current
 
     def _animate_sign(
         self,

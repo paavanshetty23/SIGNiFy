@@ -77,10 +77,9 @@ The system encodes sentiment in facial expressions via Blender shape keys:
 ### Running from Command Line
 
 ```bash
-# Render a single word with sentiment
+# Render from plain text using built-in sentiment adapter
 blender --background --python models/run_render.py -- \
-    --words '["hello", "thank you", "sorry"]' \
-    --sentiments '[0.8, 0.9, -0.5]' \
+    --text "hello thank you sorry" \
     --language isl \
     --output output/sign_animation.glb
 
@@ -88,6 +87,15 @@ blender --background --python models/run_render.py -- \
 blender --background --python models/run_render.py -- \
     --input input_data.json \
     --output output/sign_animation.glb
+```
+
+### Windows PowerShell Example
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" --background --python models/run_render.py -- `
+  --text "hello thank you sorry" `
+  --language isl `
+  --output output/sign_animation.glb
 ```
 
 ### Input JSON Format
@@ -109,16 +117,18 @@ blender --background --python models/run_render.py -- \
 ### Programmatic Usage (inside Blender Python)
 
 ```python
-from pipeline.render_pipeline import SignLanguageRenderer
+from pipeline.render_pipeline import render_sign_language
 
-renderer = SignLanguageRenderer(language="isl")
-renderer.render(
-    tokens=[
-        {"word": "hello", "sentiment": 0.8},
-        {"word": "thank you", "sentiment": 0.9},
+result = render_sign_language(
+    words=[
+        {"word": "hello", "sentiment_score": 0.8},
+        {"word": "thank you", "sentiment_score": 0.9},
     ],
-    output_path="output/greeting.glb"
+    output_path="output/greeting.glb",
+    language="isl",
 )
+
+print(result)
 ```
 
 ## Design Principles

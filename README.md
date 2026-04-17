@@ -146,6 +146,58 @@ Navigate to **http://localhost:5173** and start transcribing! 🎉
 
 ---
 
+## 🧍 Run 3D Sign Model (Blender)
+
+Use these commands from the project root to render sign-language GLB output.
+
+### Windows PowerShell (Blender full path)
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" \
+  --background \
+  --python models/run_render.py -- \
+  --text "the usa president Trump made a bold statement" \
+  --language isl \
+  --output models/output/sentence.glb \
+  --format glb
+```
+
+### If `blender` is already in PATH
+
+```powershell
+blender --background --python models/run_render.py -- \
+  --text "hello friend" \
+  --language isl \
+  --output models/output/test_hello.glb \
+  --format glb
+```
+
+### Render from JSON input
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" \
+  --background \
+  --python models/run_render.py -- \
+  --input backend/sample_output.json \
+  --language isl \
+  --output models/output/from_json.glb \
+  --format glb
+```
+
+### List available signs in a language
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" \
+  --background \
+  --python models/run_render.py -- \
+  --language isl \
+  --list-signs
+```
+
+Generated files are written under `models/output/` unless another output path is provided.
+
+---
+
 ## 📁 Project Structure
 
 ```

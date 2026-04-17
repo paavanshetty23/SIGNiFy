@@ -1,0 +1,15 @@
+# OpenPose to Blender Animation Pipeline
+# Python dependencies for preprocessing scripts
+# Install with: pip install -r requirements_blender_pipeline.txt
+
+# Core numerical computing
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Optional: For advanced data analysis and visualization
+# matplotlib>=3.7.0
+# pandas>=2.0.0
+
+# Note: Blender 4.x includes its own Python environment with bpy
+# These dependencies are only needed for the preprocessing script
+# which runs in your system Python, NOT in Blender

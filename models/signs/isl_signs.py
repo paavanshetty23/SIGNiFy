@@ -1393,6 +1393,433 @@ BOLD = SignDefinition(
 
 
 # ──────────────────────────────────────────────────────────────
+# News / politics extension pack
+# ──────────────────────────────────────────────────────────────
+
+def _news_single_hand_sign(
+    word: str,
+    description: str,
+    category: str,
+    aliases: List[str],
+    tags: List[str],
+    hand_shape: str = "flat_hand",
+    facial_expression: str = None,
+) -> SignDefinition:
+    """Create a concise single-hand forward-delivery sign pattern."""
+    return SignDefinition(
+        word=word,
+        language="isl",
+        description=description,
+        category=category,
+        is_two_handed=False,
+        aliases=aliases,
+        tags=tags,
+        frames=[
+            SignFrame(
+                time=0.0,
+                right_hand_shape=hand_shape,
+                right_arm=arm_at_chest("right"),
+                left_arm=arm_at_side(),
+                facial_expression=facial_expression,
+                motion_type="ease_in",
+            ),
+            SignFrame(
+                time=0.5,
+                right_hand_shape=hand_shape,
+                right_arm=arm_forward("right"),
+                left_arm=arm_at_side(),
+                facial_expression=facial_expression,
+            ),
+            SignFrame(
+                time=1.0,
+                right_hand_shape="relaxed",
+                right_arm=arm_at_side(),
+                left_arm=arm_at_side(),
+                motion_type="ease_out",
+            ),
+        ],
+    )
+
+
+def _news_two_hand_sign(
+    word: str,
+    description: str,
+    category: str,
+    aliases: List[str],
+    tags: List[str],
+    hand_shape: str = "open_hand",
+    facial_expression: str = None,
+) -> SignDefinition:
+    """Create a concise two-hand framing sign pattern for institutional concepts."""
+    return SignDefinition(
+        word=word,
+        language="isl",
+        description=description,
+        category=category,
+        is_two_handed=True,
+        aliases=aliases,
+        tags=tags,
+        frames=[
+            SignFrame(
+                time=0.0,
+                left_hand_shape=hand_shape,
+                right_hand_shape=hand_shape,
+                left_arm=arm_forward("left"),
+                right_arm=arm_forward("right"),
+                facial_expression=facial_expression,
+                motion_type="ease_in",
+            ),
+            SignFrame(
+                time=0.5,
+                left_hand_shape=hand_shape,
+                right_hand_shape=hand_shape,
+                left_arm=arm_at_chest("left"),
+                right_arm=arm_at_chest("right"),
+                facial_expression=facial_expression,
+            ),
+            SignFrame(
+                time=1.0,
+                left_hand_shape="relaxed",
+                right_hand_shape="relaxed",
+                left_arm=arm_at_side(),
+                right_arm=arm_at_side(),
+                motion_type="ease_out",
+            ),
+        ],
+    )
+
+
+CANADA = _news_single_hand_sign(
+    word="canada",
+    description="Country marker for Canada in neutral signing space",
+    category="noun",
+    aliases=["canadian"],
+    tags=["noun", "country", "news"],
+    hand_shape="open_hand",
+)
+
+G7 = _news_two_hand_sign(
+    word="g7",
+    description="Group-of-nations summit marker",
+    category="noun",
+    aliases=["g-7", "group of seven"],
+    tags=["noun", "organization", "news"],
+    hand_shape="point",
+)
+
+SUMMIT = _news_two_hand_sign(
+    word="summit",
+    description="Leaders-meeting framing gesture",
+    category="noun",
+    aliases=["meeting", "conference", "leaders summit"],
+    tags=["noun", "event", "news"],
+)
+
+TRADE = _news_two_hand_sign(
+    word="trade",
+    description="Two-way exchange gesture between both hands",
+    category="noun",
+    aliases=["commerce", "business trade"],
+    tags=["noun", "economy", "news"],
+    hand_shape="flat_hand",
+)
+
+TARIFF = _news_single_hand_sign(
+    word="tariff",
+    description="Policy-cost marker in front signing space",
+    category="noun",
+    aliases=["tariffs", "duty", "duties", "import tax"],
+    tags=["noun", "economy", "policy", "news"],
+    hand_shape="fist",
+)
+
+DEAL = _news_two_hand_sign(
+    word="deal",
+    description="Agreement-closing gesture with both hands",
+    category="noun",
+    aliases=["accord", "pact", "settlement"],
+    tags=["noun", "diplomacy", "news"],
+)
+
+AGREEMENT = _news_two_hand_sign(
+    word="agreement",
+    description="Mutual consent marker with balanced hands",
+    category="noun",
+    aliases=["agree", "agreed", "agreeing"],
+    tags=["noun", "diplomacy", "news"],
+    hand_shape="flat_hand",
+)
+
+NEGOTIATION = _news_two_hand_sign(
+    word="negotiation",
+    description="Back-and-forth discussion marker",
+    category="noun",
+    aliases=["negotiations", "negotiate", "negotiated", "bargain"],
+    tags=["noun", "diplomacy", "news"],
+    hand_shape="open_hand",
+)
+
+DEFENSE = _news_single_hand_sign(
+    word="defense",
+    description="Protective shield-like marker at chest",
+    category="noun",
+    aliases=["defence", "security", "military defense"],
+    tags=["noun", "security", "news"],
+    hand_shape="fist",
+)
+
+MISSILE = _news_single_hand_sign(
+    word="missile",
+    description="Projectile-direction marker from chest forward",
+    category="noun",
+    aliases=["missiles", "rocket"],
+    tags=["noun", "military", "news"],
+    hand_shape="point",
+)
+
+CONFLICT = _news_two_hand_sign(
+    word="conflict",
+    description="Opposing-force marker with inward tension",
+    category="noun",
+    aliases=["clash", "dispute", "confrontation"],
+    tags=["noun", "security", "news"],
+    hand_shape="fist",
+    facial_expression="negative",
+)
+
+CRISIS = _news_single_hand_sign(
+    word="crisis",
+    description="Urgency marker with tense forward delivery",
+    category="noun",
+    aliases=["emergency", "critical situation"],
+    tags=["noun", "news", "negative"],
+    hand_shape="claw",
+    facial_expression="negative",
+)
+
+RESOLUTION = _news_two_hand_sign(
+    word="resolution",
+    description="Problem-solving closure gesture",
+    category="noun",
+    aliases=["solve", "solution", "resolved"],
+    tags=["noun", "diplomacy", "news"],
+    hand_shape="flat_hand",
+)
+
+DE_ESCALATION = _news_two_hand_sign(
+    word="de-escalation",
+    description="Calming-down marker with descending intensity",
+    category="noun",
+    aliases=["deescalation", "calm down", "reduce tension"],
+    tags=["noun", "diplomacy", "news"],
+    hand_shape="open_hand",
+)
+
+GOVERNMENT = _news_two_hand_sign(
+    word="government",
+    description="Institutional authority marker with both hands",
+    category="noun",
+    aliases=["state", "administration", "governance"],
+    tags=["noun", "institution", "news"],
+)
+
+OFFICIAL = _news_single_hand_sign(
+    word="official",
+    description="Formal-authority marker near chest",
+    category="noun",
+    aliases=["officials", "authority", "authorities"],
+    tags=["noun", "institution", "news"],
+    hand_shape="flat_hand",
+)
+
+MINISTER = _news_single_hand_sign(
+    word="minister",
+    description="Cabinet-role marker in neutral space",
+    category="noun",
+    aliases=["ministers"],
+    tags=["noun", "person", "news"],
+    hand_shape="open_hand",
+)
+
+PRIME = _news_single_hand_sign(
+    word="prime",
+    description="Primary-rank marker",
+    category="adjective",
+    aliases=["principal", "main"],
+    tags=["adjective", "news"],
+    hand_shape="point",
+)
+
+IRAN = _news_single_hand_sign(
+    word="iran",
+    description="Country marker for Iran in neutral signing space",
+    category="noun",
+    aliases=["iranian"],
+    tags=["noun", "country", "news"],
+    hand_shape="open_hand",
+)
+
+ISRAEL = _news_single_hand_sign(
+    word="israel",
+    description="Country marker for Israel in neutral signing space",
+    category="noun",
+    aliases=["israeli"],
+    tags=["noun", "country", "news"],
+    hand_shape="open_hand",
+)
+
+RUSSIA = _news_single_hand_sign(
+    word="russia",
+    description="Country marker for Russia in neutral signing space",
+    category="noun",
+    aliases=["russian"],
+    tags=["noun", "country", "news"],
+    hand_shape="open_hand",
+)
+
+UKRAINE = _news_single_hand_sign(
+    word="ukraine",
+    description="Country marker for Ukraine in neutral signing space",
+    category="noun",
+    aliases=["ukrainian"],
+    tags=["noun", "country", "news"],
+    hand_shape="open_hand",
+)
+
+KIEV = _news_single_hand_sign(
+    word="kiev",
+    description="City marker for Kyiv/Kiev",
+    category="noun",
+    aliases=["kyiv"],
+    tags=["noun", "place", "news"],
+    hand_shape="point",
+)
+
+WASHINGTON = _news_single_hand_sign(
+    word="washington",
+    description="Capital-city/government center marker",
+    category="noun",
+    aliases=["washington dc", "dc"],
+    tags=["noun", "place", "news"],
+    hand_shape="point",
+)
+
+COUNTRY = _news_single_hand_sign(
+    word="country",
+    description="Nation marker in front signing space",
+    category="noun",
+    aliases=["countries", "nation", "nations"],
+    tags=["noun", "place", "news"],
+    hand_shape="open_hand",
+)
+
+CITY = _news_single_hand_sign(
+    word="city",
+    description="Urban-place marker",
+    category="noun",
+    aliases=["cities", "urban center"],
+    tags=["noun", "place", "news"],
+    hand_shape="open_hand",
+)
+
+WAR = _news_two_hand_sign(
+    word="war",
+    description="Armed-conflict marker with opposing fists",
+    category="noun",
+    aliases=["warfare"],
+    tags=["noun", "security", "news"],
+    hand_shape="fist",
+    facial_expression="negative",
+)
+
+ATTACK = _news_single_hand_sign(
+    word="attack",
+    description="Directed-impact marker from chest forward",
+    category="noun",
+    aliases=["attacks", "attacked", "strike", "striking"],
+    tags=["noun", "security", "news"],
+    hand_shape="point",
+    facial_expression="negative",
+)
+
+AID = _news_single_hand_sign(
+    word="aid",
+    description="Support-assistance marker",
+    category="noun",
+    aliases=["relief", "support aid"],
+    tags=["noun", "policy", "news"],
+    hand_shape="open_hand",
+)
+
+LOAN = _news_single_hand_sign(
+    word="loan",
+    description="Financial-transfer marker",
+    category="noun",
+    aliases=["loans", "credit", "funding"],
+    tags=["noun", "economy", "news"],
+    hand_shape="flat_hand",
+)
+
+PRESSURE = _news_two_hand_sign(
+    word="pressure",
+    description="Downward-force marker for diplomatic pressure",
+    category="noun",
+    aliases=["maximum pressure", "pressured"],
+    tags=["noun", "diplomacy", "news"],
+    hand_shape="flat_hand",
+)
+
+BILATERAL = _news_two_hand_sign(
+    word="bilateral",
+    description="Two-sided relationship marker",
+    category="adjective",
+    aliases=["two sided", "two-way"],
+    tags=["adjective", "diplomacy", "news"],
+    hand_shape="point",
+)
+
+NUCLEAR = _news_single_hand_sign(
+    word="nuclear",
+    description="High-risk weapon category marker",
+    category="adjective",
+    aliases=["atomic"],
+    tags=["adjective", "security", "news"],
+    hand_shape="claw",
+    facial_expression="negative",
+)
+
+WEAPON = _news_single_hand_sign(
+    word="weapon",
+    description="Weapon-category marker",
+    category="noun",
+    aliases=["weapons", "arms"],
+    tags=["noun", "security", "news"],
+    hand_shape="fist",
+)
+
+FALLOUT = _news_two_hand_sign(
+    word="fallout",
+    description="After-effect marker for major events",
+    category="noun",
+    aliases=["aftermath", "consequence"],
+    tags=["noun", "news"],
+    hand_shape="open_hand",
+    facial_expression="negative",
+)
+
+BREAKTHROUGH = _news_two_hand_sign(
+    word="breakthrough",
+    description="Barrier-opening marker for diplomatic progress",
+    category="noun",
+    aliases=["major progress", "advance"],
+    tags=["noun", "diplomacy", "news"],
+    hand_shape="open_hand",
+    facial_expression="positive",
+)
+
+
+
+# ──────────────────────────────────────────────────────────────
 # Collect all ISL signs
 # ──────────────────────────────────────────────────────────────
 
@@ -1427,6 +1854,42 @@ ALL_ISL_SIGNS: List[SignDefinition] = [
     MAKE,
     STATEMENT,
     BOLD,
+    CANADA,
+    G7,
+    SUMMIT,
+    TRADE,
+    TARIFF,
+    DEAL,
+    AGREEMENT,
+    NEGOTIATION,
+    DEFENSE,
+    MISSILE,
+    CONFLICT,
+    CRISIS,
+    RESOLUTION,
+    DE_ESCALATION,
+    GOVERNMENT,
+    OFFICIAL,
+    MINISTER,
+    PRIME,
+    IRAN,
+    ISRAEL,
+    RUSSIA,
+    UKRAINE,
+    KIEV,
+    WASHINGTON,
+    COUNTRY,
+    CITY,
+    WAR,
+    ATTACK,
+    AID,
+    LOAN,
+    PRESSURE,
+    BILATERAL,
+    NUCLEAR,
+    WEAPON,
+    FALLOUT,
+    BREAKTHROUGH,
 ]
 
 
@@ -1530,6 +1993,8 @@ _EXPANDED_ISL_ALIASES = {
     ],
     "president": [
         "presidents", "presidency", "head of state", "chief",
+        "leader", "leaders", "donald", "trump", "volodymyr",
+        "zelenskyy", "zelensky",
     ],
     "make": [
         "make up", "form", "forms", "formed", "forming", "build",
@@ -1539,6 +2004,93 @@ _EXPANDED_ISL_ALIASES = {
         "statements", "announce", "announces", "announced", "announcing",
         "declaration", "declarations", "speech", "speeches", "message",
         "messages",
+    ],
+    "canada": [
+        "canadian government", "canadian side",
+    ],
+    "g7": [
+        "g seven", "g-seven",
+    ],
+    "summit": [
+        "summits", "high level meeting", "leaders meeting",
+    ],
+    "trade": [
+        "traded", "trades", "trading", "trade deal", "trade talks",
+    ],
+    "deal": [
+        "deals", "new deal", "bilateral deal",
+    ],
+    "defense": [
+        "defense program", "defence program",
+    ],
+    "agreement": [
+        "agreements", "reached agreement",
+    ],
+    "negotiation": [
+        "negotiating", "negotiation process",
+    ],
+    "government": [
+        "governments", "government official", "senior government official",
+    ],
+    "official": [
+        "official statement", "official source",
+    ],
+    "minister": [
+        "prime minister", "mark", "carney",
+    ],
+    "conflict": [
+        "armed conflict", "regional conflict", "israel-iran",
+    ],
+    "crisis": [
+        "major crisis", "regional crisis",
+    ],
+    "resolution": [
+        "conflict resolution", "peaceful resolution",
+    ],
+    "de-escalation": [
+        "broader de-escalation", "de escalate",
+    ],
+    "russia": [
+        "russian side",
+    ],
+    "ukraine": [
+        "ukrainian side",
+    ],
+    "iran": [
+        "iranian side",
+    ],
+    "israel": [
+        "israeli side",
+    ],
+    "attack": [
+        "deadliest attacks", "city attack", "missile attack",
+    ],
+    "war": [
+        "war torn", "war-torn",
+    ],
+    "aid": [
+        "new aid", "humanitarian aid",
+    ],
+    "loan": [
+        "state loan", "new loans",
+    ],
+    "pressure": [
+        "maximum", "maximum pressure", "pressure campaign",
+    ],
+    "nuclear": [
+        "nuclear weapon", "nuclear weapons",
+    ],
+    "weapon": [
+        "weapon system", "weapon systems",
+    ],
+    "washington": [
+        "washington government", "washington side",
+    ],
+    "kiev": [
+        "kyiv city", "kiev city",
+    ],
+    "breakthrough": [
+        "major breakthrough", "diplomatic breakthrough",
     ],
     "bold": [
         "bolder", "boldest", "boldly", "bravery", "bravely", "courage",

@@ -35,6 +35,25 @@ export const processVideo = async (file = null, youtubeUrl = null) => {
   throw new Error('Either file or YouTube URL must be provided');
 };
 
+export const processVideoGlb = async (file = null, youtubeUrl = null) => {
+  const formData = new FormData();
+
+  if (file) {
+    formData.append('file', file);
+  } else if (youtubeUrl) {
+    formData.append('youtube_url', youtubeUrl);
+  } else {
+    throw new Error('Either file or YouTube URL must be provided');
+  }
+
+  const response = await api.post('/process-video-glb', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  return response.data;
+};
+
 export const getJobStatus = async (jobId) => {
   const response = await api.get(`/job-status/${jobId}`);
   return response.data;
@@ -47,4 +66,16 @@ export const getResult = async (jobId) => {
 
 export const downloadResult = (jobId) => {
   return `${API_BASE_URL}/download/${jobId}`;
+};
+
+export const downloadGlb = (jobId) => {
+  return `${API_BASE_URL}/download-glb/${jobId}`;
+};
+
+export const previewGlb = (jobId) => {
+  return `${API_BASE_URL}/preview-glb/${jobId}`;
+};
+
+export const downloadTranscript = (jobId) => {
+  return `${API_BASE_URL}/download-transcript/${jobId}`;
 };

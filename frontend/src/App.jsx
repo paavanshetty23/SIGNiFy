@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { processVideo, getJobStatus, getResult, downloadResult } from './api';
+import { processVideo, processVideoGlb, getJobStatus, getResult, downloadResult, downloadGlb, downloadTranscript, previewGlb } from './api';
+import GLBViewer from './components/GLBViewer';
 
 function App() {
   const [inputMode, setInputMode] = useState('file');
@@ -10,6 +11,7 @@ function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [renderGlb, setRenderGlb] = useState(true);
 
   useEffect(() => {
     if (!jobId || !isProcessing) return;
@@ -57,13 +59,17 @@ function App() {
           setError('Please select a video file');
           return;
         }
-        response = await processVideo(selectedFile, null);
+        response = renderGlb
+          ? await processVideoGlb(selectedFile, null)
+          : await processVideo(selectedFile, null);
       } else {
         if (!youtubeUrl.trim()) {
           setError('Please enter a YouTube URL');
           return;
         }
-        response = await processVideo(null, youtubeUrl);
+        response = renderGlb
+          ? await processVideoGlb(null, youtubeUrl)
+          : await processVideo(null, youtubeUrl);
       }
 
       setJobId(response.job_id);
@@ -85,13 +91,17 @@ function App() {
   };
 
   const getProcessingSteps = () => {
-    const allSteps = [
+    const baseSteps = [
       { key: 'starting', label: 'Starting' },
       { key: 'downloading', label: 'Downloading' },
       { key: 'extracting_audio', label: 'Extracting Audio' },
       { key: 'transcribing', label: 'Transcribing' },
       { key: 'extracting', label: 'Extracting Key Terms' },
     ];
+
+    const allSteps = renderGlb
+      ? [...baseSteps, { key: 'rendering_model', label: 'Rendering 3D Model' }]
+      : baseSteps;
 
     const currentStepKey = status?.step || 'starting';
     const currentIndex = allSteps.findIndex(s => s.key === currentStepKey);
@@ -103,6 +113,8 @@ function App() {
       pending: index > currentIndex,
     }));
   };
+
+  const isGlbResult = Boolean(result?.glb_url);
 
   return (
     <div className="min-h-screen gradient-bg">
@@ -162,6 +174,18 @@ function App() {
                       </span>
                     </button>
                   </div>
+
+                  <label className="flex items-center gap-3 mt-4 px-4 py-3 bg-white/70 rounded-xl border border-gray-200">
+                    <input
+                      type="checkbox"
+                      checked={renderGlb}
+                      onChange={(e) => setRenderGlb(e.target.checked)}
+                      className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-900 font-medium">
+                      Generate GLB model (sentiment-driven sign animation)
+                    </span>
+                  </label>
                 </div>
 
                 {/* File Upload */}
@@ -288,7 +312,7 @@ function App() {
                 <div
                   className="bg-gradient-to-r from-purple-500 to-cyan-500 h-2 rounded-full transition-all duration-500"
                   style={{
-                    width: `${((getProcessingSteps().findIndex(s => s.active) + 1) / 5) * 100}%`,
+                    width: `${((getProcessingSteps().findIndex(s => s.active) + 1) / getProcessingSteps().length) * 100}%`,
                   }}
                 ></div>
               </div>
@@ -307,52 +331,79 @@ function App() {
                 </button>
               </div>
 
-              {/* Two Column Layout */}
-              <div className="grid md:grid-cols-2 gap-6">
-                {/* Transcript */}
+              {isGlbResult ? (
                 <div className="glass rounded-2xl p-6 shadow-2xl">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                    Full Transcript
+                    3D GLB Preview
                   </h3>
-                  <div className="bg-white/80 rounded-xl p-4 max-h-96 overflow-y-auto">
-                    <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
-                      {result.transcript}
-                    </p>
-                  </div>
+                  <GLBViewer url={previewGlb(result.job_id)} />
                 </div>
+              ) : (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {/* Transcript */}
+                  <div className="glass rounded-2xl p-6 shadow-2xl">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                      Full Transcript
+                    </h3>
+                    <div className="bg-white/80 rounded-xl p-4 max-h-96 overflow-y-auto">
+                      <p className="text-sm text-gray-800 leading-relaxed whitespace-pre-wrap">
+                        {result.transcript}
+                      </p>
+                    </div>
+                  </div>
 
-                {/* Key Phrases */}
-                <div className="glass rounded-2xl p-6 shadow-2xl">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                    Key Phrases for Sign Language
-                  </h3>
-                  <div className="space-y-2 max-h-96 overflow-y-auto">
-                    {result.key_units.slice(0, 20).map((unit, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center justify-between p-3 bg-white/80 rounded-xl hover:bg-white transition-all duration-200 transform hover:scale-105"
-                      >
-                        <span className="text-sm font-medium text-gray-900">
-                          {unit.text}
-                        </span>
-                        <span className="text-xs font-semibold text-purple-600 bg-purple-100 px-3 py-1 rounded-lg">
-                          {(unit.importance * 100).toFixed(0)}%
-                        </span>
-                      </div>
-                    ))}
+                  {/* Key Phrases */}
+                  <div className="glass rounded-2xl p-6 shadow-2xl">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                      Key Phrases for Sign Language
+                    </h3>
+                    <div className="space-y-2 max-h-96 overflow-y-auto">
+                      {result.key_units.slice(0, 20).map((unit, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-3 bg-white/80 rounded-xl hover:bg-white transition-all duration-200 transform hover:scale-105"
+                        >
+                          <span className="text-sm font-medium text-gray-900">
+                            {unit.text}
+                          </span>
+                          <span className="text-xs font-semibold text-purple-600 bg-purple-100 px-3 py-1 rounded-lg">
+                            {(unit.importance * 100).toFixed(0)}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
               {/* Download Button */}
-              <div className="text-center">
-                <a
-                  href={downloadResult(result.job_id)}
-                  download
-                  className="inline-block process-button text-white font-semibold py-3 px-8 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl"
-                >
-                  Download JSON
-                </a>
+              <div className="text-center flex flex-wrap gap-3 justify-center">
+                {isGlbResult ? (
+                  <>
+                    <a
+                      href={downloadTranscript(result.job_id)}
+                      download
+                      className="inline-block process-button text-white font-semibold py-3 px-8 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl"
+                    >
+                      Download Transcript
+                    </a>
+                    <a
+                      href={downloadGlb(result.job_id)}
+                      download
+                      className="inline-block px-8 py-3 rounded-xl font-semibold text-gray-900 bg-white/90 border border-gray-300 hover:bg-white transition-all duration-300 transform hover:scale-105 hover:shadow-2xl"
+                    >
+                      Download GLB
+                    </a>
+                  </>
+                ) : (
+                  <a
+                    href={downloadResult(result.job_id)}
+                    download
+                    className="inline-block process-button text-white font-semibold py-3 px-8 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl"
+                  >
+                    Download JSON
+                  </a>
+                )}
               </div>
             </div>
           )}

@@ -72,8 +72,13 @@ export const downloadGlb = (jobId) => {
   return `${API_BASE_URL}/download-glb/${jobId}`;
 };
 
-export const previewGlb = (jobId) => {
-  return `${API_BASE_URL}/preview-glb/${jobId}`;
+export const previewGlb = (jobId, cacheBuster = null) => {
+  // Optionally append a cache-busting query parameter. Prefer a deterministic
+  // generated timestamp when available (result.generated_at) to keep URLs
+  // stable across reloads for the same job, but allow fresh preview when null.
+  let url = `${API_BASE_URL}/preview-glb/${jobId}`;
+  const ts = cacheBuster ? encodeURIComponent(cacheBuster) : Date.now();
+  return `${url}?_=${ts}`;
 };
 
 export const downloadTranscript = (jobId) => {

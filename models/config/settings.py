@@ -52,6 +52,18 @@ class LanguageSettings:
         default_factory=lambda: ["isl", "bsl", "asl"]
     )
 
+    # Whether to allow the system to use algorithmically composed
+    # approximate fallback signs when an exact verified mapping is
+    # missing. Composed approximations are always marked
+    # `review_status='approximation'` and must be validated by a
+    # human reviewer before being considered canonical.
+    enable_approximate_fallbacks: bool = True
+
+    # If true, generated fallback motions are only created when a
+    # source-verified seed sign is available (prevents unsupported
+    # motion synthesis from weak aliases).
+    require_verified_source_for_generated_signs: bool = True
+
     # Convenience aliases used by the pipeline
     @property
     def primary(self) -> str:
@@ -107,7 +119,7 @@ class SentimentSettings:
             "very_positive", "positive", "neutral",
             "negative", "very_negative",
             "question", "emphasis", "surprise",
-            "concerned", "anger"
+            "concerned", "anger", "urgent", "serious"
         ]
     )
 

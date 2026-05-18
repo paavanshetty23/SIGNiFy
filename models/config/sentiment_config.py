@@ -144,6 +144,31 @@ EXPRESSION_MAPPINGS: Dict[str, FacialExpressionMapping] = {
         blink_rate=1.5,
         transition_speed=3,
     ),
+
+    "urgent": FacialExpressionMapping(
+        shape_keys={
+            "brow_raise": 0.45,
+            "brow_lower": 0.25,
+            "eye_wide": 0.45,
+            "mouth_open": 0.15,
+        },
+        head_tilt_x=0.08,
+        head_tilt_y=0.02,
+        blink_rate=0.75,
+        transition_speed=3,
+    ),
+
+    "serious": FacialExpressionMapping(
+        shape_keys={
+            "brow_lower": 0.45,
+            "brow_furrow": 0.25,
+            "eye_squint": 0.15,
+            "mouth_down": 0.18,
+        },
+        head_tilt_x=0.04,
+        blink_rate=1.05,
+        transition_speed=5,
+    ),
 }
 
 
@@ -248,11 +273,13 @@ def label_to_expression_priority() -> Dict[str, int]:
         "question":      0,
         "emphasis":      1,
         "surprise":      2,
-        "anger":         3,
-        "very_negative": 4,
-        "very_positive": 5,
-        "negative":      6,
-        "positive":      7,
-        "concerned":     8,
-        "neutral":       9,
+        "urgent":        3,
+        "anger":         4,
+        "serious":       5,
+        "very_negative": 6,
+        "very_positive": 7,
+        "negative":      8,
+        "positive":      9,
+        "concerned":     10,
+        "neutral":       11,
     }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { processVideo, processVideoGlb, getJobStatus, getResult, downloadResult, downloadGlb, downloadTranscript, previewGlb } from '../api';
 import GLBViewer from '../components/GLBViewer';
+import VideoPlayer from '../components/VideoPlayer';
 import UploadZone from '../components/UploadZone';
 import Stepper from '../components/Stepper';
 import Card from '../components/Card';
@@ -194,14 +195,26 @@ export default function ProcessPage() {
             {isGlbResult ? (
               // GLB Results
               <div className="space-y-6">
-                <Card>
-                  <h3 className="text-xl font-bold text-gray-900 mb-4">
-                    3D Sign Language Avatar
-                  </h3>
-                  <div className="bg-gray-100 rounded-lg overflow-hidden h-96">
-                    <GLBViewer url={previewGlb(result.job_id)} />
-                  </div>
-                </Card>
+                {/* Original Video and 3D Avatar Side-by-Side */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <Card>
+                    <h3 className="text-xl font-bold text-gray-900 mb-4">
+                      Original Video
+                    </h3>
+                    <div className="bg-gray-900 rounded-lg overflow-hidden">
+                      <VideoPlayer result={result} jobId={result.job_id} />
+                    </div>
+                  </Card>
+
+                  <Card>
+                    <h3 className="text-xl font-bold text-gray-900 mb-4">
+                      3D Sign Language Avatar
+                    </h3>
+                    <div className="bg-gray-100 rounded-lg overflow-hidden h-96">
+                      <GLBViewer url={previewGlb(result.job_id, result.generated_at || Date.now())} />
+                    </div>
+                  </Card>
+                </div>
 
                 <Card>
                   <h3 className="text-xl font-bold text-gray-900 mb-4">
@@ -266,6 +279,15 @@ export default function ProcessPage() {
             ) : (
               // Text Results
               <div className="space-y-6">
+                <Card>
+                  <h3 className="text-xl font-bold text-gray-900 mb-4">
+                    Original Video
+                  </h3>
+                  <div className="bg-gray-900 rounded-lg overflow-hidden">
+                    <VideoPlayer result={result} jobId={result.job_id} />
+                  </div>
+                </Card>
+
                 <Card>
                   <h3 className="text-xl font-bold text-gray-900 mb-4">
                     Full Transcript

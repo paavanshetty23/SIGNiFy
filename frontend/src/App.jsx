@@ -5,8 +5,15 @@ import ProcessPage from './pages/ProcessPage';
 
 function App() {
   const [currentPage, setCurrentPage] = useState(() => {
+    // Support multiple SPA navigation styles: explicit pathname (/process),
+    // query param (?page=process), or hash (#upload).
     const params = new URLSearchParams(window.location.search);
-    return params.get('page') === 'process' ? 'process' : 'home';
+    if (window.location.pathname && window.location.pathname.includes('process')) {
+      return 'process';
+    }
+    if (params.get('page') === 'process') return 'process';
+    if (window.location.hash === '#upload') return 'process';
+    return 'home';
   });
 
   useEffect(() => {
@@ -23,10 +30,24 @@ function App() {
       if (page === 'process') setCurrentPage('process');
       if (page === 'home') setCurrentPage('home');
     };
+    // Handle browser back/forward navigation
+    const onPop = () => {
+      if (window.location.pathname && window.location.pathname.includes('process')) {
+        setCurrentPage('process');
+        return;
+      }
+      if (window.location.hash === '#upload') {
+        setCurrentPage('process');
+        return;
+      }
+      setCurrentPage('home');
+    };
     window.addEventListener('navigate', onNavigate);
+    window.addEventListener('popstate', onPop);
     return () => {
       window.removeEventListener('hashchange', handleHashChange);
       window.removeEventListener('navigate', onNavigate);
+      window.removeEventListener('popstate', onPop);
     };
   }, []);
 

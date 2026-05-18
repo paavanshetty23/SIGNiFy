@@ -10,10 +10,12 @@ from .sign_library import (
     BodyPose,
     SignDefinition,
     SignFrame,
+    SignLookupResult,
     SignRegistry,
     get_registry,
     lookup_sign,
     register_sign,
+    resolve_sign,
 )
 from . import isl_signs, bsl_signs, asl_signs
 
@@ -28,8 +30,10 @@ __all__ = [
     "BodyPose",
     "SignDefinition",
     "SignFrame",
+    "SignLookupResult",
     "SignRegistry",
     "get_registry",
     "lookup_sign",
     "register_sign",
+    "resolve_sign",
 ]

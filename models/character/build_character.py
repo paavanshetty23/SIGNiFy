@@ -77,54 +77,136 @@ def create_materials():
     if not HAS_BPY:
         return {}, {}
 
+    def _add_subtle_bump(material, scale=24.0, detail=3.0, strength=0.03):
+        """Add subtle procedural bump detail for less plastic-looking surfaces."""
+        if not material or not material.use_nodes:
+            return
+        tree = material.node_tree
+        nodes = tree.nodes
+        links = tree.links
+
+        bsdf = nodes.get("Principled BSDF")
+        if bsdf is None:
+            return
+
+        tex_coord = nodes.new("ShaderNodeTexCoord")
+        mapping = nodes.new("ShaderNodeMapping")
+        noise = nodes.new("ShaderNodeTexNoise")
+        bump = nodes.new("ShaderNodeBump")
+
+        tex_coord.location = (-700, -260)
+        mapping.location = (-520, -260)
+        noise.location = (-330, -260)
+        bump.location = (-140, -260)
+
+        mapping.inputs["Scale"].default_value = (scale, scale, scale)
+        noise.inputs["Scale"].default_value = 6.0
+        noise.inputs["Detail"].default_value = detail
+        noise.inputs["Roughness"].default_value = 0.5
+        bump.inputs["Strength"].default_value = strength
+        bump.inputs["Distance"].default_value = 0.08
+
+        links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
+        links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+        links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    def _add_roughness_variation(material, scale=10.0, min_r=0.45, max_r=0.75):
+        """Drive roughness with subtle noise variation for more natural shading."""
+        if not material or not material.use_nodes:
+            return
+        tree = material.node_tree
+        nodes = tree.nodes
+        links = tree.links
+        bsdf = nodes.get("Principled BSDF")
+        if bsdf is None:
+            return
+
+        tex_coord = nodes.new("ShaderNodeTexCoord")
+        mapping = nodes.new("ShaderNodeMapping")
+        noise = nodes.new("ShaderNodeTexNoise")
+        remap = nodes.new("ShaderNodeMapRange")
+
+        tex_coord.location = (-700, -460)
+        mapping.location = (-520, -460)
+        noise.location = (-330, -460)
+        remap.location = (-140, -460)
+
+        mapping.inputs["Scale"].default_value = (scale, scale, scale)
+        noise.inputs["Scale"].default_value = 4.0
+        noise.inputs["Detail"].default_value = 2.0
+        remap.inputs[1].default_value = 0.0  # From Min
+        remap.inputs[2].default_value = 1.0  # From Max
+        remap.inputs[3].default_value = min_r  # To Min
+        remap.inputs[4].default_value = max_r  # To Max
+
+        links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
+        links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+        links.new(noise.outputs["Fac"], remap.inputs["Value"])
+        links.new(remap.outputs["Result"], bsdf.inputs["Roughness"])
+
+    def _set_bsdf_input(bsdf, socket_name: str, value):
+        """Set a BSDF input if that socket exists in this Blender version."""
+        socket = bsdf.inputs.get(socket_name)
+        if socket is not None:
+            socket.default_value = value
+
     # Skin material
     skin_mat = bpy.data.materials.new(name="Skin")
     skin_mat.use_nodes = True
     bsdf = skin_mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = SKIN_COLOR
-        bsdf.inputs["Roughness"].default_value = 0.6
-        bsdf.inputs["Subsurface Weight"].default_value = 0.3
+        _set_bsdf_input(bsdf, "Base Color", SKIN_COLOR)
+        _set_bsdf_input(bsdf, "Roughness", 0.56)
+        _set_bsdf_input(bsdf, "Subsurface Weight", 0.36)
+        _set_bsdf_input(bsdf, "Subsurface Radius", (1.0, 0.38, 0.25))
+        _set_bsdf_input(bsdf, "Specular IOR Level", 0.22)
+    _add_subtle_bump(skin_mat, scale=30.0, detail=4.5, strength=0.028)
+    _add_roughness_variation(skin_mat, scale=12.0, min_r=0.45, max_r=0.68)
 
     # Clothing material
     cloth_mat = bpy.data.materials.new(name="Clothing")
     cloth_mat.use_nodes = True
     bsdf = cloth_mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = CLOTHING_COLOR
-        bsdf.inputs["Roughness"].default_value = 0.8
+        _set_bsdf_input(bsdf, "Base Color", CLOTHING_COLOR)
+        _set_bsdf_input(bsdf, "Roughness", 0.82)
+        _set_bsdf_input(bsdf, "Specular IOR Level", 0.06)
+    _add_subtle_bump(cloth_mat, scale=55.0, detail=2.0, strength=0.02)
+    _add_roughness_variation(cloth_mat, scale=20.0, min_r=0.68, max_r=0.92)
 
     # Eye white material
     eye_white_mat = bpy.data.materials.new(name="EyeWhite")
     eye_white_mat.use_nodes = True
     bsdf = eye_white_mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = EYE_WHITE_COLOR
-        bsdf.inputs["Roughness"].default_value = 0.2
+        _set_bsdf_input(bsdf, "Base Color", EYE_WHITE_COLOR)
+        _set_bsdf_input(bsdf, "Roughness", 0.16)
 
     # Eye iris material
     eye_iris_mat = bpy.data.materials.new(name="EyeIris")
     eye_iris_mat.use_nodes = True
     bsdf = eye_iris_mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = EYE_IRIS_COLOR
-        bsdf.inputs["Roughness"].default_value = 0.1
+        _set_bsdf_input(bsdf, "Base Color", EYE_IRIS_COLOR)
+        _set_bsdf_input(bsdf, "Roughness", 0.22)
 
     # Eyebrow material
     eyebrow_mat = bpy.data.materials.new(name="Eyebrow")
     eyebrow_mat.use_nodes = True
     bsdf = eyebrow_mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = EYEBROW_COLOR
-        bsdf.inputs["Roughness"].default_value = 0.9
+        _set_bsdf_input(bsdf, "Base Color", EYEBROW_COLOR)
+        _set_bsdf_input(bsdf, "Roughness", 0.9)
 
     # Lip material
     lip_mat = bpy.data.materials.new(name="Lip")
     lip_mat.use_nodes = True
     bsdf = lip_mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = LIP_COLOR
-        bsdf.inputs["Roughness"].default_value = 0.4
+        _set_bsdf_input(bsdf, "Base Color", LIP_COLOR)
+        _set_bsdf_input(bsdf, "Roughness", 0.35)
+        _set_bsdf_input(bsdf, "Subsurface Weight", 0.15)
 
     return skin_mat, cloth_mat
 

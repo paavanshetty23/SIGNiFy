@@ -180,6 +180,14 @@ class SignAnimator:
         anim_tokens = self._parse_tokens(tokens)
 
         for i, token in enumerate(anim_tokens):
+            context_window = []
+            for j in range(max(0, i - 2), min(len(anim_tokens), i + 3)):
+                if j == i:
+                    continue
+                ctx_word = (anim_tokens[j].lemma or anim_tokens[j].word or "").strip()
+                if ctx_word:
+                    context_window.append(ctx_word)
+
             lookup_candidates = [token.word]
             if token.lemma and token.lemma != token.word:
                 lookup_candidates.append(token.lemma)
@@ -187,11 +195,68 @@ class SignAnimator:
             sign_def, resolved_word, resolved_language = self.registry.lookup_candidates(
                 word_candidates=lookup_candidates,
                 language=lang.primary,
-                fallback_languages=lang.fallback_chain,
+                fallback_languages=[],
+                context_words=context_window,
+                sentiment_label=token.sentiment_label,
             )
+
+            # Empty placeholders should not be treated as usable signs.
+            if sign_def is not None and not sign_def.frames:
+                sign_def = None
+                resolved_word = ""
+                resolved_language = ""
 
             token.resolved_word = resolved_word
             token.resolved_language = resolved_language
+
+            # If no exact match, optionally compose an auditable approximation
+            # from verified source signs and reusable motion primitives.
+            if sign_def is None and getattr(self.config.language, "enable_approximate_fallbacks", False):
+                try:
+                    from signs.expansion_manager import compose_approximation
+
+                    composed, _ = compose_approximation(
+                        token.word,
+                        language=lang.primary,
+                        registry=self.registry,
+                        require_verified_source=getattr(
+                            self.config.language,
+                            "require_verified_source_for_generated_signs",
+                            True,
+                        ),
+                    )
+                    if not composed and token.lemma and token.lemma != token.word:
+                        composed, _ = compose_approximation(
+                            token.lemma,
+                            language=lang.primary,
+                            registry=self.registry,
+                            require_verified_source=getattr(
+                                self.config.language,
+                                "require_verified_source_for_generated_signs",
+                                True,
+                            ),
+                        )
+                except Exception:
+                    composed = False
+
+                if composed:
+                    approx = self.registry.lookup(
+                        token.word,
+                        language=lang.primary,
+                        context_words=context_window,
+                        sentiment_label=token.sentiment_label,
+                    )
+                    if approx is None and token.lemma:
+                        approx = self.registry.lookup(
+                            token.lemma,
+                            language=lang.primary,
+                            context_words=context_window,
+                            sentiment_label=token.sentiment_label,
+                        )
+                    if approx is not None and approx.frames:
+                        sign_def = approx
+                        token.resolved_word = token.word if approx.word == token.word else approx.word
+                        token.resolved_language = lang.primary
 
             if sign_def is None:
                 if self.config.language.enable_fingerspelling:
@@ -214,6 +279,7 @@ class SignAnimator:
 
             # Apply sentiment-based tempo scaling
             tempo = self._get_tempo_scale(token.sentiment_score)
+            tempo *= self._get_label_tempo_multiplier(token.sentiment_label)
             frames_for_sign = int(frames_for_sign * tempo)
             frames_for_sign = max(frames_for_sign, 8)  # minimum 8 frames
 
@@ -353,7 +419,9 @@ class SignAnimator:
             self._apply_sign_frame(frame_a, seg_start, token)
 
             # For smooth motion, add intermediate keyframes
-            n_intermediates = max((seg_end - seg_start) // 4, 1)
+            # Slightly denser interpolation yields smoother hand trajectories
+            # and cleaner readability at sign transitions.
+            n_intermediates = min(max((seg_end - seg_start) // 3, 2), 12)
             for j in range(1, n_intermediates + 1):
                 t = j / n_intermediates
                 t_eased = easing(t)
@@ -402,6 +470,13 @@ class SignAnimator:
         intensity = (
             self.config.sentiment.expression_intensity * token.emphasis
         )
+
+        # Apply subtle sentiment-driven body posture offsets. This keeps
+        # non-manual cues aligned with tone while preserving sign readability.
+        posture_offset = self._sentiment_posture_offset(expr_label, token.emphasis)
+        composed_body_pose = self._combine_body_pose(sign_frame.body, posture_offset)
+        self._apply_body_pose(composed_body_pose, frame, pose_bones)
+
         apply_expression_at_frame(self.mesh, expr_label, frame, intensity)
         apply_head_tilt(self.armature, expr_label, frame, intensity)
 
@@ -436,14 +511,18 @@ class SignAnimator:
 
         # Interpolate body
         body = interpolate_body_pose(frame_a.body, frame_b.body, t)
-        self._apply_body_pose(body, frame, pose_bones)
 
         # Facial expression (blend between frame expressions)
         expr_a = frame_a.facial_expression or token.sentiment_label
         expr_b = frame_b.facial_expression or token.sentiment_label
+        expr_for_posture = expr_a if t < 0.5 else expr_b
         intensity = (
             self.config.sentiment.expression_intensity * token.emphasis
         )
+
+        posture_offset = self._sentiment_posture_offset(expr_for_posture, token.emphasis)
+        composed_body_pose = self._combine_body_pose(body, posture_offset)
+        self._apply_body_pose(composed_body_pose, frame, pose_bones)
 
         if expr_a == expr_b:
             apply_expression_at_frame(self.mesh, expr_a, frame, intensity)
@@ -646,6 +725,47 @@ class SignAnimator:
         self._apply_body_pose(neutral_body, frame, pose_bones)
         self._apply_hand_shape("relaxed", "left", frame, pose_bones)
         self._apply_hand_shape("relaxed", "right", frame, pose_bones)
+
+    def _combine_body_pose(self, base: BodyPose, offset: BodyPose) -> BodyPose:
+        """Combine two body poses by summing Euler components."""
+        return BodyPose(
+            spine_rotation=tuple(a + b for a, b in zip(base.spine_rotation, offset.spine_rotation)),
+            head_rotation=tuple(a + b for a, b in zip(base.head_rotation, offset.head_rotation)),
+            neck_rotation=tuple(a + b for a, b in zip(base.neck_rotation, offset.neck_rotation)),
+        )
+
+    def _sentiment_posture_offset(self, label: str, emphasis: float) -> BodyPose:
+        """Return subtle posture offsets derived from sentiment labels."""
+        intensity = max(0.0, min(1.0, emphasis))
+        k = 0.06 * intensity
+
+        if label in {"positive", "very_positive"}:
+            return BodyPose(
+                spine_rotation=(-k * 0.25, 0.0, 0.0),
+                head_rotation=(-k * 0.2, 0.0, 0.0),
+                neck_rotation=(0.0, 0.0, 0.0),
+            )
+        if label in {"negative", "very_negative", "concerned", "anger", "serious"}:
+            return BodyPose(
+                spine_rotation=(k * 0.35, 0.0, 0.0),
+                head_rotation=(k * 0.25, 0.0, 0.0),
+                neck_rotation=(0.0, 0.0, 0.0),
+            )
+        if label in {"urgent", "emphasis"}:
+            return BodyPose(
+                spine_rotation=(k * 0.45, 0.0, 0.0),
+                head_rotation=(k * 0.2, 0.02 * intensity, 0.0),
+                neck_rotation=(0.0, 0.015 * intensity, 0.0),
+            )
+        return BodyPose()
+
+    def _get_label_tempo_multiplier(self, label: str) -> float:
+        """Fine-tune tempo per sentiment label while keeping readability."""
+        if label in {"urgent", "emphasis"}:
+            return 1.08
+        if label in {"serious", "very_negative", "concerned"}:
+            return 0.96
+        return 1.0
 
     # ── Tempo scaling ─────────────────────────────────────────
 

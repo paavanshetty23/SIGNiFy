@@ -208,20 +208,22 @@ def render_sign_language(
 
     signs_found = 0
     signs_missing = []
+    review_items: List[Dict] = []
     animation_words: List[Dict] = []
 
     for item in normalized_words:
         word = item.get("word", item.get("text", ""))
         lemma = item.get("lemma", "")
-        sign_def, resolved_word, resolved_language = registry.lookup_candidates(
+        resolution = registry.resolve_candidates(
             [word, lemma],
             language,
-            config.language.fallback_chain,
+            [],
         )
+        sign_def = resolution.sign
 
-        if sign_def:
-            item["resolved_word"] = resolved_word
-            item["resolved_language"] = resolved_language
+        if sign_def and sign_def.frames:
+            item["resolved_word"] = resolution.matched_word
+            item["resolved_language"] = resolution.matched_language
             signs_found += 1
             animation_words.append(item)
             continue
@@ -234,23 +236,39 @@ def render_sign_language(
                 sub_item["word"] = part
                 sub_item["lemma"] = _simple_lemma(part)
 
-                sub_sign, sub_resolved_word, sub_resolved_language = registry.lookup_candidates(
+                sub_resolution = registry.resolve_candidates(
                     [sub_item["word"], sub_item["lemma"]],
                     language,
-                    config.language.fallback_chain,
+                    [],
                 )
 
-                if sub_sign:
-                    sub_item["resolved_word"] = sub_resolved_word
-                    sub_item["resolved_language"] = sub_resolved_language
+                if sub_resolution.sign and sub_resolution.sign.frames:
+                    sub_item["resolved_word"] = sub_resolution.matched_word
+                    sub_item["resolved_language"] = sub_resolution.matched_language
                     signs_found += 1
                 else:
                     signs_missing.append(part)
+                    review_items.append({
+                        "token": part,
+                        "lemma": sub_item["lemma"],
+                        "language": language,
+                        "status": sub_resolution.status,
+                        "reason": sub_resolution.reason,
+                        "candidates": sub_resolution.candidates,
+                    })
 
                 animation_words.append(sub_item)
             continue
 
         signs_missing.append(word)
+        review_items.append({
+            "token": word,
+            "lemma": lemma,
+            "language": language,
+            "status": resolution.status,
+            "reason": resolution.reason,
+            "candidates": resolution.candidates,
+        })
         animation_words.append(item)
 
     print(f"[SIGNiFy] Signs found: {signs_found}/{len(animation_words)}")
@@ -287,6 +305,8 @@ def render_sign_language(
         "duration_seconds": round(duration_seconds, 2),
         "signs_found": signs_found,
         "signs_missing": signs_missing,
+        "review_items": review_items,
+        "unresolved_count": len(review_items),
         "language": language,
         "render_time_seconds": round(t_elapsed, 2),
     }

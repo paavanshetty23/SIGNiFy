@@ -179,7 +179,13 @@ async def preview_glb(job_id: str):
     return FileResponse(
         glb_file,
         media_type="model/gltf-binary",
+        headers={
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
     )
+    
 
 
 @router.get("/download-transcript/{job_id}")
@@ -198,6 +204,53 @@ async def download_transcript(job_id: str):
         media_type="text/plain",
         headers={
             "Content-Disposition": f'attachment; filename="signify_transcript_{job_id}.txt"'
+        },
+    )
+
+
+@router.get("/preview-video/{job_id}")
+async def preview_video(job_id: str):
+    """Stream original uploaded video for in-browser preview."""
+    storage_dir = get_storage_dir()
+    
+    # Get result to check source type
+    result = get_result(job_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Result not found")
+    
+    video_source = result.get("video_source", {})
+    if video_source.get("type") != "upload":
+        raise HTTPException(status_code=400, detail="Video preview is only available for uploaded videos")
+    
+    # Find the uploaded video file (it has pattern: {job_id}_upload{extension})
+    storage_path = Path(storage_dir)
+    video_files = list(storage_path.glob(f"{job_id}_upload*"))
+    
+    if not video_files:
+        raise HTTPException(status_code=404, detail="Original video file not found")
+    
+    video_file = video_files[0]
+    
+    # Determine media type based on file extension
+    ext = video_file.suffix.lower()
+    media_type_map = {
+        ".mp4": "video/mp4",
+        ".webm": "video/webm",
+        ".mov": "video/quicktime",
+        ".avi": "video/x-msvideo",
+        ".mkv": "video/x-matroska",
+        ".flv": "video/x-flv",
+        ".m3u8": "application/vnd.apple.mpegurl",
+    }
+    media_type = media_type_map.get(ext, "video/mp4")
+    
+    return FileResponse(
+        video_file,
+        media_type=media_type,
+        headers={
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
         },
     )
 

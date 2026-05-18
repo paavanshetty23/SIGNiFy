@@ -14,7 +14,7 @@ values should be refined against BSL reference video.
 """
 
 import math
-from typing import List
+from typing import Dict, List
 
 from .sign_library import (
     ArmPose,
@@ -1192,6 +1192,174 @@ ALL_BSL_SIGNS: List[SignDefinition] = [
     YES, NO,
     SORRY, NAME, LEARN, FRIEND,
 ]
+
+
+# Trusted references for dictionary verification and review.
+BSL_TRUSTED_SOURCES: List[str] = [
+    "https://bslsignbank.ucl.ac.uk/",
+    "https://www.signbsl.com/",
+    "https://www.signature.org.uk/",
+]
+
+
+# Conservative alias expansion policy:
+# - Only lexical variants and close paraphrases of existing BSL entries.
+# - No new sign motion is introduced through alias expansion.
+_EXPANDED_BSL_ALIASES: Dict[str, List[str]] = {
+    "hello": [
+        "good morning", "good afternoon", "good evening", "hello everyone",
+    ],
+    "goodbye": [
+        "bye bye", "see you", "see you later", "take care",
+    ],
+    "i": [
+        "my", "mine",
+    ],
+    "you": [
+        "your", "yours", "yourself",
+    ],
+    "water": [
+        "drinking water", "drink water", "hydration",
+    ],
+    "food": [
+        "meal", "meals", "eat", "eating", "ate",
+    ],
+    "home": [
+        "house", "at home", "residence",
+    ],
+    "want": [
+        "need", "needs", "needed", "require", "required",
+    ],
+    "help": [
+        "aid", "assistance", "support", "relief", "emergency aid",
+    ],
+    "thank you": [
+        "thanks", "many thanks", "appreciate", "appreciation",
+    ],
+    "please": [
+        "kindly", "please help", "please explain",
+    ],
+    "know": [
+        "knows", "knew", "known", "understand", "understood", "aware",
+    ],
+    "like": [
+        "likes", "liked", "enjoy", "enjoyed", "prefer",
+    ],
+    "happy": [
+        "happiness", "joy", "joyful", "glad",
+    ],
+    "sad": [
+        "sadness", "unhappy", "upset", "distressed",
+    ],
+    "good": [
+        "better", "best", "positive", "successful",
+    ],
+    "bad": [
+        "worse", "worst", "negative", "poor",
+    ],
+    "what": [
+        "what is", "what are", "what happened", "which",
+    ],
+    "where": [
+        "where is", "where are", "location", "at what place",
+    ],
+    "yes": [
+        "yeah", "yep", "affirmative", "agreed",
+    ],
+    "no": [
+        "nope", "not", "never", "cannot", "can't",
+    ],
+    "sorry": [
+        "apology", "apologise", "apologized", "regret",
+    ],
+    "name": [
+        "named", "called", "call", "identity",
+    ],
+    "learn": [
+        "learning", "learned", "learnt", "education", "educate", "training",
+    ],
+    "friend": [
+        "friends", "friendship", "ally", "companion",
+    ],
+}
+
+
+BSL_UNRESOLVED_NEWS_REVIEW: List[Dict[str, str]] = [
+    {
+        "term": "prime minister",
+        "domain": "politics",
+        "status": "unresolved",
+        "reason": "No verified BSL motion mapping in current repository data",
+        "source": "BSL SignBank / SignBSL review required",
+    },
+    {
+        "term": "inflation",
+        "domain": "economy",
+        "status": "unresolved",
+        "reason": "Needs trusted BSL reference sign before adding",
+        "source": "BSL SignBank review required",
+    },
+    {
+        "term": "heatwave",
+        "domain": "weather",
+        "status": "unresolved",
+        "reason": "Context-dependent sign not validated for this rig",
+        "source": "SignBSL weather terms review required",
+    },
+    {
+        "term": "pandemic",
+        "domain": "health",
+        "status": "unresolved",
+        "reason": "Medical domain sign absent in current BSL set",
+        "source": "BSL health glossary review required",
+    },
+    {
+        "term": "cybersecurity",
+        "domain": "technology",
+        "status": "unresolved",
+        "reason": "No trusted BSL mapping confirmed in current corpus",
+        "source": "BSL SignBank domain review required",
+    },
+]
+
+
+def _apply_expanded_aliases() -> None:
+    """Merge conservative BSL alias expansion into canonical signs."""
+    by_word = {sign.word.lower(): sign for sign in ALL_BSL_SIGNS}
+
+    for canonical_word, extra_aliases in _EXPANDED_BSL_ALIASES.items():
+        sign = by_word.get(canonical_word)
+        if sign is None:
+            continue
+
+        merged: List[str] = []
+        seen = set()
+
+        for alias in list(sign.aliases) + list(extra_aliases):
+            normalized = " ".join(str(alias).lower().split())
+            if not normalized or normalized == sign.word.lower() or normalized in seen:
+                continue
+            seen.add(normalized)
+            merged.append(normalized)
+
+        sign.aliases = merged
+
+
+def get_bsl_vocabulary() -> List[str]:
+    """Return sorted unique BSL vocabulary (canonical words + aliases)."""
+    vocab = set()
+    for sign in ALL_BSL_SIGNS:
+        vocab.add(sign.word.lower())
+        vocab.update(a.lower() for a in sign.aliases)
+    return sorted(vocab)
+
+
+def get_bsl_vocabulary_size() -> int:
+    """Return total unique BSL vocabulary size (canonical words + aliases)."""
+    return len(get_bsl_vocabulary())
+
+
+_apply_expanded_aliases()
 
 
 def register_all(registry):

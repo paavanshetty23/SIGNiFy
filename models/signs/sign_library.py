@@ -94,6 +94,9 @@ class SignDefinition:
     word: str                          # The word/concept this sign represents
     language: str                      # Language code: "isl", "bsl", "asl"
     frames: List[SignFrame]            # Keyframes defining the sign motion
+    lemma: str = ""                   # Canonical lemma if different from word
+    domain: str = "general"           # Topic/domain (news, health, weather, ...)
+    confidence: float = 1.0           # Confidence that the mapping is correct
     duration_scale: float = 1.0        # Multiplier for default sign duration
     description: str = ""              # Human-readable description
     category: str = "common"           # Category: "greeting", "pronoun", "emotion", etc.
@@ -103,8 +106,31 @@ class SignDefinition:
     # Aliases (other words that map to this sign)
     aliases: List[str] = field(default_factory=list)
 
+    # Optional aliases that only apply to a specific language variant.
+    # Example: {"isl": ["namaste", "hello there"], "bsl": ["hiya"]}
+    aliases_by_language: Dict[str, List[str]] = field(default_factory=dict)
+
+    # Non-manual markers / production notes.
+    non_manual_markers: List[str] = field(default_factory=list)
+
+    # Notes about uncertainty, references, or review status.
+    notes: List[str] = field(default_factory=list)
+    review_status: str = "verified"
+
     # Tags for search/filtering
     tags: List[str] = field(default_factory=list)
+
+
+@dataclass
+class SignLookupResult:
+    """Structured sign lookup result with resolution metadata."""
+
+    sign: Optional[SignDefinition]
+    matched_word: str = ""
+    matched_language: str = ""
+    status: str = "unresolved"
+    reason: str = ""
+    candidates: List[str] = field(default_factory=list)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -120,22 +146,118 @@ class SignRegistry:
 
     def __init__(self):
         self._signs: Dict[str, Dict[str, SignDefinition]] = {}
-        self._alias_map: Dict[str, Dict[str, str]] = {}  # language → alias → canonical word
+        # language -> alias -> canonical words (can contain multiple candidates)
+        self._alias_map: Dict[str, Dict[str, List[str]]] = {}
+        self._review_items: List[SignLookupResult] = []
+
+        # Domain/context hints for ambiguous alias resolution.
+        self._greeting_hints = {
+            "hello", "hi", "hey", "greetings", "welcome", "goodbye", "bye", "farewell",
+        }
+        self._daypart_words = {"morning", "afternoon", "evening", "night"}
+        self._time_hints = {
+            "am", "pm", "clock", "time", "today", "tomorrow", "yesterday",
+            "school", "class", "lesson", "sleep", "wake", "woke", "bed",
+        }
+
+    @staticmethod
+    def _normalize(value: str) -> str:
+        return " ".join(str(value).lower().strip().split())
+
+    def _ensure_language(self, lang: str):
+        if lang not in self._signs:
+            self._signs[lang] = {}
+            self._alias_map[lang] = {}
 
     def register(self, sign: SignDefinition):
         """Register a sign definition."""
         lang = sign.language.lower()
-        word = sign.word.lower()
+        word = self._normalize(sign.word)
 
-        if lang not in self._signs:
-            self._signs[lang] = {}
-            self._alias_map[lang] = {}
+        self._ensure_language(lang)
 
         self._signs[lang][word] = sign
 
         # Register aliases
         for alias in sign.aliases:
-            self._alias_map[lang][alias.lower()] = word
+            normalized = self._normalize(alias)
+            if normalized and normalized != word:
+                if normalized not in self._alias_map[lang]:
+                    self._alias_map[lang][normalized] = []
+                if word not in self._alias_map[lang][normalized]:
+                    self._alias_map[lang][normalized].append(word)
+
+        for alias_lang, aliases in sign.aliases_by_language.items():
+            alias_lang_norm = alias_lang.lower()
+            self._ensure_language(alias_lang_norm)
+            for alias in aliases:
+                normalized = self._normalize(alias)
+                if normalized and normalized != word:
+                    if normalized not in self._alias_map[alias_lang_norm]:
+                        self._alias_map[alias_lang_norm][normalized] = []
+                    if word not in self._alias_map[alias_lang_norm][normalized]:
+                        self._alias_map[alias_lang_norm][normalized].append(word)
+
+    @staticmethod
+    def _has_source_provenance(sign: SignDefinition) -> bool:
+        """True when sign metadata includes explicit source citation markers."""
+        for note in getattr(sign, "notes", []) or []:
+            n = str(note).strip().lower()
+            if n.startswith("source:") or n.startswith("sources:"):
+                return True
+        return False
+
+    def _contextual_alias_penalty(
+        self,
+        candidate: str,
+        sign: SignDefinition,
+        context_words: Optional[List[str]] = None,
+    ) -> int:
+        """Return negative penalty when alias candidate mismatches local context."""
+        context = {self._normalize(w) for w in (context_words or []) if w and str(w).strip()}
+
+        # Example: keep "good morning" as greeting, but avoid mapping bare
+        # daypart words to greeting signs inside scheduling/time contexts.
+        if sign.word.lower() in {"hello", "goodbye"} and candidate in self._daypart_words:
+            has_greeting_context = any(w in self._greeting_hints for w in context)
+            has_time_context = any(w in self._time_hints for w in context)
+            if has_time_context and not has_greeting_context:
+                return -8
+
+        return 0
+
+    def _score_alias_candidate(
+        self,
+        candidate: str,
+        sign: SignDefinition,
+        sentiment_label: str = "",
+        context_words: Optional[List[str]] = None,
+    ) -> int:
+        """Score candidate sign quality for an alias match."""
+        score = 0
+
+        review_status = str(getattr(sign, "review_status", "")).lower()
+        if review_status == "verified":
+            score += 3
+        elif review_status == "approximation":
+            score -= 2
+
+        confidence = float(getattr(sign, "confidence", 0.0) or 0.0)
+        score += int(round(confidence * 2))
+
+        if self._has_source_provenance(sign):
+            score += 2
+
+        if sentiment_label:
+            label = sentiment_label.lower().strip()
+            tags = {str(t).lower() for t in (getattr(sign, "tags", []) or [])}
+            if label in {"positive", "very_positive"} and "negative" in tags:
+                score -= 1
+            if label in {"negative", "very_negative", "anger", "concerned"} and "positive" in tags:
+                score -= 1
+
+        score += self._contextual_alias_penalty(candidate, sign, context_words)
+        return score
 
     def register_many(self, signs: List[SignDefinition]):
         """Register multiple signs at once."""
@@ -147,6 +269,8 @@ class SignRegistry:
         word: str,
         language: str = "isl",
         fallback_languages: Optional[List[str]] = None,
+        context_words: Optional[List[str]] = None,
+        sentiment_label: str = "",
     ) -> Optional[SignDefinition]:
         """
         Look up a sign by word and language.
@@ -161,14 +285,76 @@ class SignRegistry:
             word_candidates=[word],
             language=language,
             fallback_languages=fallback_languages,
+            context_words=context_words,
+            sentiment_label=sentiment_label,
         )
         return sign_def
+
+    def resolve(
+        self,
+        word: str,
+        language: str = "isl",
+        fallback_languages: Optional[List[str]] = None,
+        context_words: Optional[List[str]] = None,
+        sentiment_label: str = "",
+    ) -> SignLookupResult:
+        """Resolve a single word and return structured metadata."""
+        return self.resolve_candidates(
+            word_candidates=[word],
+            language=language,
+            fallback_languages=fallback_languages,
+            context_words=context_words,
+            sentiment_label=sentiment_label,
+        )
+
+    def resolve_candidates(
+        self,
+        word_candidates: List[str],
+        language: str = "isl",
+        fallback_languages: Optional[List[str]] = None,
+        context_words: Optional[List[str]] = None,
+        sentiment_label: str = "",
+    ) -> SignLookupResult:
+        """Resolve candidate words and return structured metadata."""
+        sign_def, matched_word, matched_language = self.lookup_candidates(
+            word_candidates=word_candidates,
+            language=language,
+            fallback_languages=fallback_languages,
+            context_words=context_words,
+            sentiment_label=sentiment_label,
+        )
+
+        normalized_candidates = [
+            self._normalize(c) for c in word_candidates if c and str(c).strip()
+        ]
+
+        if sign_def is None:
+            result = SignLookupResult(
+                sign=None,
+                matched_word="",
+                matched_language="",
+                status="unresolved",
+                reason="no language-scoped match",
+                candidates=normalized_candidates,
+            )
+            self._review_items.append(result)
+            return result
+
+        return SignLookupResult(
+            sign=sign_def,
+            matched_word=matched_word,
+            matched_language=matched_language,
+            status="resolved",
+            candidates=normalized_candidates,
+        )
 
     def lookup_candidates(
         self,
         word_candidates: List[str],
         language: str = "isl",
         fallback_languages: Optional[List[str]] = None,
+        context_words: Optional[List[str]] = None,
+        sentiment_label: str = "",
     ) -> Tuple[Optional[SignDefinition], str, str]:
         """
         Look up a sign by trying candidate words in language fallback order.
@@ -183,16 +369,16 @@ class SignRegistry:
             Tuple: (sign_definition_or_none, matched_candidate, matched_language)
         """
         normalized_candidates = [
-            c.lower().strip() for c in word_candidates if c and c.strip()
+            self._normalize(c) for c in word_candidates if c and str(c).strip()
         ]
 
         if not normalized_candidates:
             return None, "", ""
 
         if fallback_languages is None:
-            fallback_languages = ["bsl", "asl"]
+            fallback_languages = []
 
-        # Search in requested language first, then fallbacks
+        # Search only the requested language unless explicit fallbacks are provided.
         search_order = [language.lower()] + [
             l.lower() for l in fallback_languages if l.lower() != language.lower()
         ]
@@ -205,11 +391,40 @@ class SignRegistry:
 
                 # Alias match
                 if lang in self._alias_map and candidate in self._alias_map[lang]:
-                    canonical = self._alias_map[lang][candidate]
-                    if lang in self._signs and canonical in self._signs[lang]:
-                        return self._signs[lang][canonical], canonical, lang
+                    canonicals = self._alias_map[lang][candidate]
+                    best = None
+                    best_word = ""
+                    best_score = -10_000
+
+                    for canonical in canonicals:
+                        if lang not in self._signs or canonical not in self._signs[lang]:
+                            continue
+                        sign = self._signs[lang][canonical]
+                        score = self._score_alias_candidate(
+                            candidate=candidate,
+                            sign=sign,
+                            sentiment_label=sentiment_label,
+                            context_words=context_words,
+                        )
+                        if score > best_score:
+                            best = sign
+                            best_word = canonical
+                            best_score = score
+
+                    # Guardrail: if all alias candidates are strongly mismatched,
+                    # return unresolved so caller can try approximation/fingerspelling.
+                    if best is not None and best_score > -4:
+                        return best, best_word, lang
 
         return None, "", ""
+
+    def get_review_items(self) -> List[SignLookupResult]:
+        """Return unresolved lookup records collected via resolve()."""
+        return list(self._review_items)
+
+    def clear_review_items(self):
+        """Clear unresolved lookup records."""
+        self._review_items.clear()
 
     def get_all_words(self, language: str = "isl") -> List[str]:
         """Get all registered words for a language."""
@@ -247,6 +462,11 @@ def register_sign(sign: SignDefinition):
 def lookup_sign(word: str, language: str = "isl") -> Optional[SignDefinition]:
     """Look up a sign from the global registry."""
     return _global_registry.lookup(word, language)
+
+
+def resolve_sign(word: str, language: str = "isl") -> SignLookupResult:
+    """Resolve a sign and return structured metadata."""
+    return _global_registry.resolve(word, language)
 
 
 # ──────────────────────────────────────────────────────────────

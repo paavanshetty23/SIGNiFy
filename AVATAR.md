@@ -547,7 +547,7 @@ Parameters:
 Transition Time:
 
 ```
-0.18
+0.22
 ```
 
 Speed Multiplier:
@@ -786,7 +786,7 @@ IK Weight too high.
 Fix:
 
 ```
-0.25
+0.29
 ```
 
 ---

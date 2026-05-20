@@ -856,13 +856,3 @@ Unity VRM
 ```
 
 ---
-
-# Author
-
-Project:
-
-AI Sign Language Avatar System
-
-Purpose:
-
-Accessible communication using AI-powered sign language animation.

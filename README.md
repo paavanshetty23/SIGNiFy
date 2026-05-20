@@ -732,6 +732,8 @@ MIT License - See LICENSE file for details.
 
 **Built with ❤️ to make content more accessible**
 
+# Part - 2
+
 # Sign Language Avatar System
 
 ## Project Overview
@@ -916,7 +918,7 @@ YouTube URL
 Example:
 
 ```
-https://youtube.com/...
+https://youtu.be/wrpmqMz-m4w?si=1ERZDRrannO9q0A2
 ```
 
 Process:
@@ -933,7 +935,7 @@ Libraries:
 Output:
 
 ```
-speech.wav
+audio.wav
 ```
 
 ---

@@ -1,0 +1,134 @@
+{
+  "job_id": "sample-12345",
+  "video_source": {
+    "type": "upload",
+    "original_name": "demo_video.mp4"
+  },
+  "language": "en",
+  "transcript": "hello everyone welcome to this demonstration of our sign language translation system machine learning and artificial intelligence are transforming how we communicate this technology will help make content more accessible to the deaf and hard of hearing community we use advanced speech recognition to transcribe audio then extract key words and phrases for sign language animation thank you for watching",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.5,
+      "text": "hello everyone welcome to this demonstration"
+    },
+    {
+      "start": 2.5,
+      "end": 5.0,
+      "text": "of our sign language translation system"
+    },
+    {
+      "start": 5.0,
+      "end": 8.5,
+      "text": "machine learning and artificial intelligence are transforming"
+    },
+    {
+      "start": 8.5,
+      "end": 10.0,
+      "text": "how we communicate"
+    },
+    {
+      "start": 10.0,
+      "end": 13.5,
+      "text": "this technology will help make content more accessible"
+    },
+    {
+      "start": 13.5,
+      "end": 17.0,
+      "text": "to the deaf and hard of hearing community"
+    },
+    {
+      "start": 17.0,
+      "end": 21.0,
+      "text": "we use advanced speech recognition to transcribe audio"
+    },
+    {
+      "start": 21.0,
+      "end": 25.5,
+      "text": "then extract key words and phrases for sign language animation"
+    },
+    {
+      "start": 25.5,
+      "end": 27.0,
+      "text": "thank you for watching"
+    }
+  ],
+  "key_units": [
+    {
+      "text": "sign language",
+      "importance": 0.93,
+      "type": "phrase"
+    },
+    {
+      "text": "machine learning",
+      "importance": 0.88,
+      "type": "phrase"
+    },
+    {
+      "text": "artificial intelligence",
+      "importance": 0.85,
+      "type": "phrase"
+    },
+    {
+      "text": "speech recognition",
+      "importance": 0.82,
+      "type": "phrase"
+    },
+    {
+      "text": "translation system",
+      "importance": 0.78,
+      "type": "phrase"
+    },
+    {
+      "text": "hearing community",
+      "importance": 0.75,
+      "type": "phrase"
+    },
+    {
+      "text": "technology",
+      "importance": 0.72,
+      "type": "word"
+    },
+    {
+      "text": "accessible",
+      "importance": 0.68,
+      "type": "word"
+    },
+    {
+      "text": "animation",
+      "importance": 0.65,
+      "type": "word"
+    },
+    {
+      "text": "transcribe",
+      "importance": 0.62,
+      "type": "word"
+    },
+    {
+      "text": "communicate",
+      "importance": 0.58,
+      "type": "word"
+    },
+    {
+      "text": "content",
+      "importance": 0.55,
+      "type": "word"
+    },
+    {
+      "text": "demonstration",
+      "importance": 0.52,
+      "type": "word"
+    },
+    {
+      "text": "extract",
+      "importance": 0.48,
+      "type": "word"
+    },
+    {
+      "text": "advanced",
+      "importance": 0.45,
+      "type": "word"
+    }
+  ],
+  "generated_at": "2026-01-28T12:00:00.000000"
+}

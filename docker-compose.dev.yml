@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: signify-backend-dev
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_API_BASE_URL=${GROQ_API_BASE_URL:-https://api.groq.com/openai/v1}
+      - STORAGE_DIR=/data
+      - HOST=0.0.0.0
+      - PORT=8000
+      - STUB_MODE=${STUB_MODE:-false}
+      - BLENDER_ENABLED=${BLENDER_ENABLED:-true}
+      - BLENDER_PATH=${BLENDER_PATH:-/usr/bin/blender}
+      - BLENDER_TIMEOUT=${BLENDER_TIMEOUT:-300}
+      - BLENDER_SENTIMENT_MODE=${BLENDER_SENTIMENT_MODE:-lexicon}
+      - MAX_RENDER_TEXT_CHARS=${MAX_RENDER_TEXT_CHARS:-1200}
+      - MODEL_ROOT=${MODEL_ROOT:-/app/models}
+      - SIGN_LANGUAGE=${SIGN_LANGUAGE:-isl}
+    volumes:
+      - signify-data:/data
+      - ./backend/app:/app/backend/app
+      - ./models:/app/models:ro
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+  
+  frontend:
+    image: node:18-alpine
+    container_name: signify-frontend-dev
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # Prevent overwriting node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=http://localhost:8000
+
+volumes:
+  signify-data:
+    driver: local
+
+networks:
+  default:
+    name: signify-network-dev

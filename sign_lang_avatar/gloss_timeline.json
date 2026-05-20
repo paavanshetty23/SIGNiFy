@@ -1,0 +1,952 @@
+[
+    {
+        "gloss": "HABIT",
+        "start": 0.0,
+        "end": 0.87
+    },
+    {
+        "gloss": "AWAY",
+        "start": 0.87,
+        "end": 1.73
+    },
+    {
+        "gloss": "TOPPER",
+        "start": 1.73,
+        "end": 2.6
+    },
+    {
+        "gloss": "LISTEN",
+        "start": 2.6,
+        "end": 3.3
+    },
+    {
+        "gloss": "CAREFULLY",
+        "start": 3.3,
+        "end": 4.0
+    },
+    {
+        "gloss": "SEE",
+        "start": 4.0,
+        "end": 4.8
+    },
+    {
+        "gloss": "TARUN",
+        "start": 4.8,
+        "end": 5.6
+    },
+    {
+        "gloss": "CHANGE",
+        "start": 5.6,
+        "end": 6.4
+    },
+    {
+        "gloss": "MY",
+        "start": 6.4,
+        "end": 6.94
+    },
+    {
+        "gloss": "LIFE",
+        "start": 6.94,
+        "end": 7.48
+    },
+    {
+        "gloss": "LOVE",
+        "start": 7.48,
+        "end": 8.02
+    },
+    {
+        "gloss": "WORK",
+        "start": 8.02,
+        "end": 8.56
+    },
+    {
+        "gloss": "NIGHT",
+        "start": 8.56,
+        "end": 9.1
+    },
+    {
+        "gloss": "FACT",
+        "start": 9.1,
+        "end": 9.4
+    },
+    {
+        "gloss": "EVEN",
+        "start": 9.4,
+        "end": 9.7
+    },
+    {
+        "gloss": "NOW",
+        "start": 9.7,
+        "end": 10.0
+    },
+    {
+        "gloss": "LOVE",
+        "start": 10.0,
+        "end": 10.3
+    },
+    {
+        "gloss": "WORK",
+        "start": 10.3,
+        "end": 10.6
+    },
+    {
+        "gloss": "LOVE",
+        "start": 10.6,
+        "end": 10.92
+    },
+    {
+        "gloss": "STUDY",
+        "start": 10.92,
+        "end": 11.24
+    },
+    {
+        "gloss": "MORNING",
+        "start": 11.24,
+        "end": 11.57
+    },
+    {
+        "gloss": "THREE",
+        "start": 11.57,
+        "end": 11.89
+    },
+    {
+        "gloss": "AM",
+        "start": 11.89,
+        "end": 12.21
+    },
+    {
+        "gloss": "FOUR",
+        "start": 12.21,
+        "end": 12.53
+    },
+    {
+        "gloss": "AM",
+        "start": 12.53,
+        "end": 12.86
+    },
+    {
+        "gloss": "SIX",
+        "start": 12.86,
+        "end": 13.18
+    },
+    {
+        "gloss": "AM",
+        "start": 13.18,
+        "end": 13.5
+    },
+    {
+        "gloss": "EXPERIMENT",
+        "start": 13.5,
+        "end": 14.93
+    },
+    {
+        "gloss": "SCHEDULE",
+        "start": 14.93,
+        "end": 16.37
+    },
+    {
+        "gloss": "ROUTINE",
+        "start": 16.37,
+        "end": 17.8
+    },
+    {
+        "gloss": "UNDERSTAND",
+        "start": 17.8,
+        "end": 18.5
+    },
+    {
+        "gloss": "NOT",
+        "start": 18.5,
+        "end": 19.2
+    },
+    {
+        "gloss": "ALL",
+        "start": 19.2,
+        "end": 19.9
+    },
+    {
+        "gloss": "WORK",
+        "start": 19.9,
+        "end": 20.6
+    },
+    {
+        "gloss": "NIGHT",
+        "start": 20.6,
+        "end": 21.3
+    },
+    {
+        "gloss": "WORK",
+        "start": 21.3,
+        "end": 22.2
+    },
+    {
+        "gloss": "MORNING",
+        "start": 22.2,
+        "end": 23.1
+    },
+    {
+        "gloss": "WORK",
+        "start": 23.1,
+        "end": 24.0
+    },
+    {
+        "gloss": "NIGHT",
+        "start": 24.0,
+        "end": 24.9
+    },
+    {
+        "gloss": "FACT",
+        "start": 24.9,
+        "end": 25.54
+    },
+    {
+        "gloss": "READ",
+        "start": 25.54,
+        "end": 26.18
+    },
+    {
+        "gloss": "BOOK",
+        "start": 26.18,
+        "end": 26.82
+    },
+    {
+        "gloss": "WHEN",
+        "start": 26.82,
+        "end": 27.46
+    },
+    {
+        "gloss": "MONTH",
+        "start": 27.46,
+        "end": 28.1
+    },
+    {
+        "gloss": "READ",
+        "start": 28.1,
+        "end": 28.95
+    },
+    {
+        "gloss": "OUT",
+        "start": 28.95,
+        "end": 29.8
+    },
+    {
+        "gloss": "LINDA",
+        "start": 29.8,
+        "end": 30.7
+    },
+    {
+        "gloss": "ANALYTIC",
+        "start": 30.7,
+        "end": 31.6
+    },
+    {
+        "gloss": "NO",
+        "start": 31.6,
+        "end": 32.5
+    },
+    {
+        "gloss": "CREATIVITY",
+        "start": 32.5,
+        "end": 33.4
+    },
+    {
+        "gloss": "SINGLE",
+        "start": 33.4,
+        "end": 34.1
+    },
+    {
+        "gloss": "CORRECT",
+        "start": 34.1,
+        "end": 34.8
+    },
+    {
+        "gloss": "ANSWER",
+        "start": 34.8,
+        "end": 35.5
+    },
+    {
+        "gloss": "LOGIC",
+        "start": 35.5,
+        "end": 36.2
+    },
+    {
+        "gloss": "ADULT",
+        "start": 36.2,
+        "end": 37.55
+    },
+    {
+        "gloss": "BEST",
+        "start": 37.55,
+        "end": 38.9
+    },
+    {
+        "gloss": "MORNING",
+        "start": 38.9,
+        "end": 40.25
+    },
+    {
+        "gloss": "THINK",
+        "start": 40.25,
+        "end": 41.6
+    },
+    {
+        "gloss": "AUTHOR",
+        "start": 42.8,
+        "end": 43.33
+    },
+    {
+        "gloss": "SAY",
+        "start": 43.33,
+        "end": 43.87
+    },
+    {
+        "gloss": "MORNING",
+        "start": 43.87,
+        "end": 44.4
+    },
+    {
+        "gloss": "BETTER",
+        "start": 44.4,
+        "end": 44.93
+    },
+    {
+        "gloss": "FOR",
+        "start": 44.93,
+        "end": 45.47
+    },
+    {
+        "gloss": "MATH",
+        "start": 45.47,
+        "end": 46.0
+    },
+    {
+        "gloss": "YOU",
+        "start": 46.0,
+        "end": 46.44
+    },
+    {
+        "gloss": "CAN",
+        "start": 46.44,
+        "end": 46.88
+    },
+    {
+        "gloss": "MEMORIZE",
+        "start": 46.88,
+        "end": 47.32
+    },
+    {
+        "gloss": "THINGS",
+        "start": 47.32,
+        "end": 47.76
+    },
+    {
+        "gloss": "MORNING",
+        "start": 47.76,
+        "end": 48.2
+    },
+    {
+        "gloss": "BUT",
+        "start": 48.2,
+        "end": 49.48
+    },
+    {
+        "gloss": "PEOPLE",
+        "start": 49.48,
+        "end": 50.75
+    },
+    {
+        "gloss": "CREATIVE",
+        "start": 50.75,
+        "end": 52.02
+    },
+    {
+        "gloss": "MORNING",
+        "start": 52.02,
+        "end": 53.3
+    },
+    {
+        "gloss": "MORNING",
+        "start": 53.3,
+        "end": 53.9
+    },
+    {
+        "gloss": "NOT",
+        "start": 53.9,
+        "end": 54.5
+    },
+    {
+        "gloss": "BEST",
+        "start": 54.5,
+        "end": 55.1
+    },
+    {
+        "gloss": "TIME",
+        "start": 55.1,
+        "end": 55.7
+    },
+    {
+        "gloss": "MATTER",
+        "start": 55.7,
+        "end": 56.53
+    },
+    {
+        "gloss": "WHY",
+        "start": 56.53,
+        "end": 57.37
+    },
+    {
+        "gloss": "CARE",
+        "start": 57.37,
+        "end": 58.2
+    },
+    {
+        "gloss": "WHAT",
+        "start": 58.3,
+        "end": 58.83
+    },
+    {
+        "gloss": "DO",
+        "start": 58.83,
+        "end": 59.37
+    },
+    {
+        "gloss": "NOW",
+        "start": 59.37,
+        "end": 59.9
+    },
+    {
+        "gloss": "SIMPLE",
+        "start": 59.9,
+        "end": 60.7
+    },
+    {
+        "gloss": "CHALLENGE",
+        "start": 60.7,
+        "end": 61.5
+    },
+    {
+        "gloss": "TWO",
+        "start": 61.5,
+        "end": 61.82
+    },
+    {
+        "gloss": "MINUTE",
+        "start": 61.82,
+        "end": 62.13
+    },
+    {
+        "gloss": "EVERY",
+        "start": 62.13,
+        "end": 62.45
+    },
+    {
+        "gloss": "DAY",
+        "start": 62.45,
+        "end": 62.77
+    },
+    {
+        "gloss": "SIX",
+        "start": 62.77,
+        "end": 63.08
+    },
+    {
+        "gloss": "DAY",
+        "start": 63.08,
+        "end": 63.4
+    },
+    {
+        "gloss": "SIX",
+        "start": 63.4,
+        "end": 63.84
+    },
+    {
+        "gloss": "DAY",
+        "start": 63.84,
+        "end": 64.28
+    },
+    {
+        "gloss": "WHY",
+        "start": 64.28,
+        "end": 64.72
+    },
+    {
+        "gloss": "SIX",
+        "start": 64.72,
+        "end": 65.16
+    },
+    {
+        "gloss": "DAY",
+        "start": 65.16,
+        "end": 65.6
+    },
+    {
+        "gloss": "LISTEN",
+        "start": 65.6,
+        "end": 65.9
+    },
+    {
+        "gloss": "ME",
+        "start": 65.9,
+        "end": 66.2
+    },
+    {
+        "gloss": "SLEEP",
+        "start": 66.2,
+        "end": 66.98
+    },
+    {
+        "gloss": "DAY",
+        "start": 66.98,
+        "end": 67.77
+    },
+    {
+        "gloss": "SIT",
+        "start": 67.77,
+        "end": 68.55
+    },
+    {
+        "gloss": "MINUTE",
+        "start": 68.55,
+        "end": 69.33
+    },
+    {
+        "gloss": "PLAN",
+        "start": 69.33,
+        "end": 70.12
+    },
+    {
+        "gloss": "STUDY",
+        "start": 70.12,
+        "end": 70.9
+    },
+    {
+        "gloss": "EARLY",
+        "start": 70.9,
+        "end": 71.35
+    },
+    {
+        "gloss": "MORNING",
+        "start": 71.35,
+        "end": 71.8
+    },
+    {
+        "gloss": "AFTER",
+        "start": 71.8,
+        "end": 72.25
+    },
+    {
+        "gloss": "WAKE",
+        "start": 72.25,
+        "end": 72.7
+    },
+    {
+        "gloss": "CATCH",
+        "start": 72.7,
+        "end": 73.58
+    },
+    {
+        "gloss": "SUBJECT",
+        "start": 73.58,
+        "end": 74.45
+    },
+    {
+        "gloss": "NOT",
+        "start": 74.45,
+        "end": 75.33
+    },
+    {
+        "gloss": "FAVOURITE",
+        "start": 75.33,
+        "end": 76.2
+    },
+    {
+        "gloss": "FOR",
+        "start": 76.2,
+        "end": 76.53
+    },
+    {
+        "gloss": "EXAMPLE",
+        "start": 76.53,
+        "end": 76.85
+    },
+    {
+        "gloss": "IF",
+        "start": 76.85,
+        "end": 77.18
+    },
+    {
+        "gloss": "GOOD",
+        "start": 77.18,
+        "end": 77.5
+    },
+    {
+        "gloss": "PHYSICS",
+        "start": 77.5,
+        "end": 77.83
+    },
+    {
+        "gloss": "THEN",
+        "start": 77.83,
+        "end": 78.15
+    },
+    {
+        "gloss": "FIRST",
+        "start": 78.15,
+        "end": 78.48
+    },
+    {
+        "gloss": "THREE",
+        "start": 78.48,
+        "end": 78.8
+    },
+    {
+        "gloss": "DAYS",
+        "start": 78.8,
+        "end": 79.13
+    },
+    {
+        "gloss": "CHOOSE",
+        "start": 79.13,
+        "end": 79.45
+    },
+    {
+        "gloss": "CHEMISTRY",
+        "start": 79.45,
+        "end": 79.78
+    },
+    {
+        "gloss": "OR",
+        "start": 79.78,
+        "end": 80.1
+    },
+    {
+        "gloss": "MATHS",
+        "start": 80.1,
+        "end": 80.43
+    },
+    {
+        "gloss": "OR",
+        "start": 80.43,
+        "end": 80.75
+    },
+    {
+        "gloss": "VICE",
+        "start": 80.75,
+        "end": 81.08
+    },
+    {
+        "gloss": "VERSA",
+        "start": 81.08,
+        "end": 81.4
+    },
+    {
+        "gloss": "AFTER",
+        "start": 81.4,
+        "end": 82.04
+    },
+    {
+        "gloss": "SIX",
+        "start": 82.04,
+        "end": 82.69
+    },
+    {
+        "gloss": "DAY",
+        "start": 82.69,
+        "end": 83.33
+    },
+    {
+        "gloss": "TRY",
+        "start": 83.33,
+        "end": 83.97
+    },
+    {
+        "gloss": "ANALYZE",
+        "start": 83.97,
+        "end": 84.61
+    },
+    {
+        "gloss": "SUBJECT",
+        "start": 84.61,
+        "end": 85.26
+    },
+    {
+        "gloss": "MORNING",
+        "start": 85.26,
+        "end": 85.9
+    },
+    {
+        "gloss": "FLOW",
+        "start": 85.9,
+        "end": 86.68
+    },
+    {
+        "gloss": "STATE",
+        "start": 86.68,
+        "end": 87.45
+    },
+    {
+        "gloss": "HATE",
+        "start": 87.45,
+        "end": 88.23
+    },
+    {
+        "gloss": "SUBJECT",
+        "start": 88.23,
+        "end": 89.0
+    },
+    {
+        "gloss": "SUBJECT",
+        "start": 89.0,
+        "end": 89.35
+    },
+    {
+        "gloss": "NO",
+        "start": 89.35,
+        "end": 89.7
+    },
+    {
+        "gloss": "GOOD",
+        "start": 89.7,
+        "end": 90.05
+    },
+    {
+        "gloss": "AT",
+        "start": 90.05,
+        "end": 90.4
+    },
+    {
+        "gloss": "BOYS",
+        "start": 90.4,
+        "end": 91.53
+    },
+    {
+        "gloss": "GIRLS",
+        "start": 91.53,
+        "end": 92.65
+    },
+    {
+        "gloss": "CHANGE",
+        "start": 92.65,
+        "end": 93.78
+    },
+    {
+        "gloss": "PREP",
+        "start": 93.78,
+        "end": 94.9
+    },
+    {
+        "gloss": "BECAUSE",
+        "start": 94.9,
+        "end": 95.23
+    },
+    {
+        "gloss": "NOW",
+        "start": 95.23,
+        "end": 95.56
+    },
+    {
+        "gloss": "NOT",
+        "start": 95.56,
+        "end": 95.89
+    },
+    {
+        "gloss": "JUST",
+        "start": 95.89,
+        "end": 96.21
+    },
+    {
+        "gloss": "GOOD",
+        "start": 96.21,
+        "end": 96.54
+    },
+    {
+        "gloss": "ONE",
+        "start": 96.54,
+        "end": 96.87
+    },
+    {
+        "gloss": "SUBJECT",
+        "start": 96.87,
+        "end": 97.2
+    },
+    {
+        "gloss": "GOOD",
+        "start": 97.2,
+        "end": 97.53
+    },
+    {
+        "gloss": "AT",
+        "start": 97.53,
+        "end": 97.85
+    },
+    {
+        "gloss": "SUBJECT",
+        "start": 97.85,
+        "end": 98.18
+    },
+    {
+        "gloss": "TWO",
+        "start": 98.18,
+        "end": 98.5
+    },
+    {
+        "gloss": "SOLVE",
+        "start": 98.5,
+        "end": 99.06
+    },
+    {
+        "gloss": "PROB",
+        "start": 99.06,
+        "end": 99.62
+    },
+    {
+        "gloss": "MORNING",
+        "start": 99.62,
+        "end": 100.19
+    },
+    {
+        "gloss": "GIVE",
+        "start": 100.19,
+        "end": 100.75
+    },
+    {
+        "gloss": "CONFIDENCE",
+        "start": 100.75,
+        "end": 101.31
+    },
+    {
+        "gloss": "TAKE",
+        "start": 101.31,
+        "end": 101.88
+    },
+    {
+        "gloss": "REST",
+        "start": 101.88,
+        "end": 102.44
+    },
+    {
+        "gloss": "DAY",
+        "start": 102.44,
+        "end": 103.0
+    },
+    {
+        "gloss": "WIN",
+        "start": 103.0,
+        "end": 103.62
+    },
+    {
+        "gloss": "MORNINGS",
+        "start": 103.62,
+        "end": 104.25
+    },
+    {
+        "gloss": "WIN",
+        "start": 104.25,
+        "end": 104.88
+    },
+    {
+        "gloss": "DAY",
+        "start": 104.88,
+        "end": 105.5
+    },
+    {
+        "gloss": "COME",
+        "start": 105.5,
+        "end": 105.9
+    },
+    {
+        "gloss": "IN",
+        "start": 105.9,
+        "end": 106.3
+    },
+    {
+        "gloss": "DOWN",
+        "start": 106.3,
+        "end": 106.7
+    },
+    {
+        "gloss": "CHALLENGE",
+        "start": 106.7,
+        "end": 107.1
+    },
+    {
+        "gloss": "ACCEPT",
+        "start": 107.1,
+        "end": 107.5
+    },
+    {
+        "gloss": "START",
+        "start": 107.5,
+        "end": 107.9
+    },
+    {
+        "gloss": "CHALLENGE",
+        "start": 107.9,
+        "end": 108.3
+    },
+    {
+        "gloss": "TODAY",
+        "start": 108.3,
+        "end": 108.7
+    },
+    {
+        "gloss": "FOR",
+        "start": 108.7,
+        "end": 109.17
+    },
+    {
+        "gloss": "SIX",
+        "start": 109.17,
+        "end": 109.64
+    },
+    {
+        "gloss": "DAY",
+        "start": 109.64,
+        "end": 110.11
+    },
+    {
+        "gloss": "STUDY",
+        "start": 110.11,
+        "end": 110.59
+    },
+    {
+        "gloss": "HOUR",
+        "start": 110.59,
+        "end": 111.06
+    },
+    {
+        "gloss": "AFTER",
+        "start": 111.06,
+        "end": 111.53
+    },
+    {
+        "gloss": "WAKE",
+        "start": 111.53,
+        "end": 112.0
+    },
+    {
+        "gloss": "WANT",
+        "start": 112.0,
+        "end": 112.58
+    },
+    {
+        "gloss": "WIN",
+        "start": 112.58,
+        "end": 113.15
+    },
+    {
+        "gloss": "BELIEVE",
+        "start": 113.15,
+        "end": 113.73
+    },
+    {
+        "gloss": "YOU",
+        "start": 113.73,
+        "end": 114.3
+    },
+    {
+        "gloss": "BYE",
+        "start": 114.3,
+        "end": 114.7
+    }
+]

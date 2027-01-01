@@ -59,6 +59,8 @@ from animation.transitions import (
 )
 from animation.facial_expressions import (
     apply_expression_at_frame,
+    apply_face,
+    interpolate_face,
     apply_head_tilt,
     insert_periodic_blinks,
     reset_expression,
@@ -114,6 +116,7 @@ for _side_label, _side_prefix in [("left", "L_"), ("right", "R_")]:
 class AnimationToken:
     """A word with its associated sentiment, ready for animation."""
     word: str
+    unsupported: bool = False
     lemma: str = ""
     original_word: str = ""
     pos_tag: str = ""
@@ -124,6 +127,12 @@ class AnimationToken:
     sentiment_score: float = 0.0
     sentiment_label: str = "neutral"
     emphasis: float = 1.0
+    grammar: bool = False
+    signing_target: Optional[Dict] = None
+    clause_id: Optional[int] = None
+    nonmanuals: List[str] = field(default_factory=list)
+    component_index: Optional[int] = None
+    tone: Optional[Dict] = None
 
 
 class SignAnimator:
@@ -150,6 +159,7 @@ class SignAnimator:
 
         # Track current frame for sequential animation
         self._current_frame = 1
+        self.max_wrist_error = 0.0
 
     # ── Public API ────────────────────────────────────────────
 
@@ -178,8 +188,32 @@ class SignAnimator:
         reset_expression(self.mesh, start_frame)
 
         anim_tokens = self._parse_tokens(tokens)
+        self.timeline = []
+        previous_clause_frame = None
+        bridge_frames = render.transition_frames
+
+        runs = self._flow_runs(anim_tokens, tokens)
+        flowing = {index for run in runs.values() for index in run}
 
         for i, token in enumerate(anim_tokens):
+            if i in flowing:
+                if i in runs:
+                    self._animate_flow(anim_tokens, runs[i], tokens)
+                    if runs[i][-1] < len(anim_tokens) - 1:
+                        self._current_frame += render.transition_frames
+                    previous_clause_frame = None
+                continue
+            self.timeline.append({"word": token.word, "start_frame": self._current_frame})
+            if self.config.language.demo_mode and token.unsupported:
+                hold_start = self._current_frame
+                self._current_frame += render.frames_per_sign
+                # Sample the hold explicitly. The following sign starts at the
+                # boundary and must not overwrite the hold's final keyframe or
+                # let Bezier handles introduce motion inside unsupported text.
+                for frame in range(hold_start, self._current_frame):
+                    self._set_neutral_pose(frame)
+                    reset_expression(self.mesh, frame)
+                continue
             context_window = []
             for j in range(max(0, i - 2), min(len(anim_tokens), i + 3)):
                 if j == i:
@@ -272,6 +306,33 @@ class SignAnimator:
                     self._current_frame += render.transition_frames
                 continue
 
+            group = (token.clause_id, token.component_index)
+            continues_before = (token.grammar and i > 0 and anim_tokens[i-1].grammar and
+                                (anim_tokens[i-1].clause_id, anim_tokens[i-1].component_index) == group)
+            continues_after = (token.grammar and i+1 < len(anim_tokens) and anim_tokens[i+1].grammar and
+                               (anim_tokens[i+1].clause_id, anim_tokens[i+1].component_index) == group)
+            from animation.clause_motion import ACTIVE
+            active = ACTIVE.get(token.word)
+            if token.signing_target:
+                from animation.signing_space_motion import aim_reference_sign
+                sign_def = aim_reference_sign(sign_def, token.signing_target)
+                self.timeline[-1]['signing_target'] = token.signing_target
+                # The contextual WE includes a pointing cue after its clasp.
+                if token.word == 'we':
+                    active = (.18, .90)
+            if token.grammar:
+                from animation.clause_motion import prepare_clause_sign
+                sign_def = prepare_clause_sign(sign_def, continues_before, continues_after, active)
+            if continues_before and previous_clause_frame is not None:
+                for step in range(1, bridge_frames):
+                    t = step/bridge_frames
+                    self._apply_interpolated_frame(previous_clause_frame, sign_def.frames[0], t,
+                                                   self._current_frame-bridge_frames+step, token)
+                self.timeline[-1]['transition'] = 'candidate_active_pose_bridge'
+            self.timeline[-1]['grammar_clause_id'] = token.clause_id if token.grammar else None
+            if token.component_index is not None:
+                self.timeline[-1]['component_index'] = token.component_index
+
             # Calculate duration for this sign
             frames_for_sign = int(
                 render.frames_per_sign * sign_def.duration_scale
@@ -282,6 +343,12 @@ class SignAnimator:
             tempo *= self._get_label_tempo_multiplier(token.sentiment_label)
             frames_for_sign = int(frames_for_sign * tempo)
             frames_for_sign = max(frames_for_sign, 8)  # minimum 8 frames
+
+            if active and (token.signing_target or token.grammar or token.word in {'eat', 'drink', 'today', 'tomorrow'}):
+                active_start, active_end = active
+                self.timeline[-1]['motion_end_frame'] = self._current_frame + frames_for_sign
+                self.timeline[-1]['motion_phase_start'] = active_start if continues_before else 0
+                self.timeline[-1]['motion_phase_end'] = active_end if continues_after else 1
 
             # Animate the sign
             self._animate_sign(
@@ -294,13 +361,21 @@ class SignAnimator:
             self._current_frame += frames_for_sign
 
             # Add hold frames
-            self._current_frame += render.hold_frames
+            self._current_frame += 0 if continues_after else render.hold_frames
+            previous_clause_frame = sign_def.frames[-1] if token.grammar else None
 
             # Add transition frames (smooth blend to next sign or neutral)
             if i < len(anim_tokens) - 1:
-                self._current_frame += render.transition_frames
+                # A held fist needs more time to open into the following shape.
+                # Keep the source interval fixed and allocate more pose samples.
+                bridge_frames = render.transition_frames
+                if continues_after and 'my' in (token.word, anim_tokens[i+1].word):
+                    bridge_frames *= 2
+                self._current_frame += bridge_frames
 
         # Return to neutral at the end
+        for index, entry in enumerate(self.timeline):
+            entry["end_frame"] = self.timeline[index + 1]["start_frame"] if index + 1 < len(self.timeline) else self._current_frame
         self._set_neutral_pose(self._current_frame)
         reset_expression(self.mesh, self._current_frame)
 
@@ -311,10 +386,79 @@ class SignAnimator:
             self._current_frame,
             fps=render.fps,
         )
+        if any(token.grammar for token in anim_tokens):
+            self._bake_nonmanuals(tokens)
 
         return self._current_frame
 
     # ── Internal ──────────────────────────────────────────────
+
+    def _bake_nonmanuals(self, tokens):
+        from animation.clause_motion import bake_clause_nonmanuals
+        bake_clause_nonmanuals(self.armature, self.mesh, self.timeline, tokens, self._current_frame)
+
+    def _flow_runs(self, anim_tokens, raw):
+        """Neighbouring signs to play as one movement: {first index: [indexes]}.
+
+        Only with SIGNIFY_MOTION_SOURCE, so the default output stays as it was.
+        """
+        from signs.motion_files import requested_source
+        if not self.config.language.demo_mode or not requested_source():
+            return {}
+        from animation.clause_motion import ACTIVE
+        from animation.sentence_flow import can_flow
+        runs, current = [], []
+        for index, token in enumerate(anim_tokens):
+            sign = None if token.unsupported else self.registry.lookup(token.word, self.config.language.primary)
+            fits = token.word in ACTIVE and can_flow(sign)
+            # A real silence in the source video is a place to rest.
+            silent = bool(current) and (raw[index].get('source_start') or 0) - (raw[index - 1].get('source_end') or 0) > .8
+            if current and (not fits or silent):
+                runs.append(current)
+                current = []
+            if fits:
+                current.append(index)
+        if current:
+            runs.append(current)
+        # One sign alone keeps its dictionary timing unless the sentence has a tone.
+        return {run[0]: run for run in runs if len(run) > 1 or anim_tokens[run[0]].tone}
+
+    def _animate_flow(self, anim_tokens, run, raw):
+        """Key every frame of a run of signs joined by animation.sentence_flow."""
+        from animation.clause_motion import ACTIVE
+        from animation.sentence_flow import compose
+        items = []
+        for index in run:
+            token = anim_tokens[index]
+            sign, active = self.registry.lookup(token.word, self.config.language.primary), ACTIVE[token.word]
+            if token.signing_target:
+                from animation.signing_space_motion import aim_reference_sign
+                sign = aim_reference_sign(sign, token.signing_target)
+                if token.word == 'we':
+                    active = (.18, .90)
+            tone = token.tone or {}
+            items.append({'sign': sign, 'active': active, 'tone': tone.get('name'), 'tone_strength': tone.get('strength', 1),
+                          'clause_end': index != run[-1] and token.clause_id != anim_tokens[index + 1].clause_id})
+        frames, words = compose(items)
+        start, plain = self._current_frame, AnimationToken(word='', grammar=True)
+        for offset, pose in enumerate(frames):
+            self._apply_sign_frame(pose, start + offset, plain)
+        for position, (index, span) in enumerate(zip(run, words)):
+            token = anim_tokens[index]
+            token.resolved_word, token.resolved_language = token.word, self.config.language.primary
+            entry = {'word': token.word, 'start_frame': start + span['start'], 'motion_end_frame': start + span['end'],
+                     'motion_phase_start': round(span['phase'][0], 4), 'motion_phase_end': round(span['phase'][1], 4),
+                     'grammar_clause_id': token.clause_id if token.grammar else None, 'flow': True}
+            if position:
+                entry['transition'] = 'continuous_flow'
+            if token.signing_target:
+                entry['signing_target'] = token.signing_target
+            if token.component_index is not None:
+                entry['component_index'] = token.component_index
+            if token.tone:
+                entry['tone'] = token.tone['name']
+            self.timeline.append(entry)
+        self._current_frame = start + len(frames) - 1
 
     def _parse_tokens(self, raw: List[Dict]) -> List[AnimationToken]:
         """Parse raw dicts into AnimationToken objects."""
@@ -329,6 +473,7 @@ class SignAnimator:
             emphasis = float(item.get("emphasis", 1.0))
             tokens.append(AnimationToken(
                 word=word,
+                unsupported=bool(item.get("unsupported", False)),
                 lemma=str(item.get("lemma", "")),
                 original_word=str(item.get("original_word", word)),
                 pos_tag=str(item.get("pos_tag", "")),
@@ -338,6 +483,12 @@ class SignAnimator:
                 sentiment_score=score,
                 sentiment_label=label,
                 emphasis=emphasis,
+                grammar=bool(item.get('grammar', False)),
+                signing_target=item.get('signing_target'),
+                clause_id=item.get('clause_id'),
+                nonmanuals=list(item.get('nonmanuals', [])),
+                component_index=item.get('component_index'),
+                tone=item.get('tone'),
             ))
         return tokens
 
@@ -417,6 +568,11 @@ class SignAnimator:
 
             # Insert keyframes at segment boundaries
             self._apply_sign_frame(frame_a, seg_start, token)
+            if frame_a.left_hand_pose is not None and frame_b.left_hand_pose is not None:
+                # Full-clip tracks already contain each 25 fps source sample.
+                # The exporter resamples at the scene fps; extra subframe poses
+                # would repeatedly overwrite the same integer-frame keyframes.
+                continue
 
             # For smooth motion, add intermediate keyframes
             # Slightly denser interpolation yields smoother hand trajectories
@@ -445,6 +601,15 @@ class SignAnimator:
         """Apply a single SignFrame to the armature at the given frame."""
         pose_bones = self.armature.pose.bones
 
+        # --- Body & Facial expression (apply before arms so IK sees posed shoulder) ---
+        expr_label = sign_frame.facial_expression or token.sentiment_label
+        intensity = (
+            self.config.sentiment.expression_intensity * token.emphasis
+        )
+        posture_offset = self._sentiment_posture_offset(expr_label, token.emphasis)
+        composed_body_pose = self._combine_body_pose(sign_frame.body, posture_offset)
+        self._apply_body_pose(composed_body_pose, frame, pose_bones)
+
         # --- Arms ---
         self._apply_arm_pose(
             sign_frame.left_arm, "left", frame, pose_bones
@@ -460,25 +625,18 @@ class SignAnimator:
         self._apply_hand_shape(
             sign_frame.right_hand_shape, "right", frame, pose_bones
         )
+        if sign_frame.left_hand_pose is not None:
+            self._apply_hand_pose(sign_frame.left_hand_pose, "left", frame, pose_bones)
+        if sign_frame.right_hand_pose is not None:
+            self._apply_hand_pose(sign_frame.right_hand_pose, "right", frame, pose_bones)
 
-        # --- Body ---
-        self._apply_body_pose(sign_frame.body, frame, pose_bones)
-
-        # --- Facial expression ---
-        # Use frame's explicit expression, or sentiment-based expression
-        expr_label = sign_frame.facial_expression or token.sentiment_label
-        intensity = (
-            self.config.sentiment.expression_intensity * token.emphasis
-        )
-
-        # Apply subtle sentiment-driven body posture offsets. This keeps
-        # non-manual cues aligned with tone while preserving sign readability.
-        posture_offset = self._sentiment_posture_offset(expr_label, token.emphasis)
-        composed_body_pose = self._combine_body_pose(sign_frame.body, posture_offset)
-        self._apply_body_pose(composed_body_pose, frame, pose_bones)
-
+        if token.grammar:
+            reset_expression(self.mesh, frame)
         apply_expression_at_frame(self.mesh, expr_label, frame, intensity)
-        apply_head_tilt(self.armature, expr_label, frame, intensity)
+        if sign_frame.face is not None:
+            apply_face(self.mesh, sign_frame.face, frame)
+        if not self.config.language.demo_mode:
+            apply_head_tilt(self.armature, expr_label, frame, intensity)
 
     def _apply_interpolated_frame(
         self,
@@ -490,6 +648,13 @@ class SignAnimator:
     ):
         """Apply an interpolated pose between two sign frames."""
         pose_bones = self.armature.pose.bones
+
+        # Body must be posed first, so the wrist solver sees the current shoulder.
+        body = interpolate_body_pose(frame_a.body, frame_b.body, t)
+        expr_a = frame_a.facial_expression or token.sentiment_label
+        expr_b = frame_b.facial_expression or token.sentiment_label
+        posture = self._sentiment_posture_offset(expr_a if t < .5 else expr_b, token.emphasis)
+        self._apply_body_pose(self._combine_body_pose(body, posture), frame, pose_bones)
 
         # Interpolate arm poses
         left_arm = interpolate_arm_pose(frame_a.left_arm, frame_b.left_arm, t)
@@ -503,27 +668,21 @@ class SignAnimator:
         self._apply_interpolated_hands(
             frame_a.left_hand_shape, frame_b.left_hand_shape,
             "left", t, frame, pose_bones,
+            frame_a.left_hand_pose, frame_b.left_hand_pose,
         )
         self._apply_interpolated_hands(
             frame_a.right_hand_shape, frame_b.right_hand_shape,
             "right", t, frame, pose_bones,
+            frame_a.right_hand_pose, frame_b.right_hand_pose,
         )
 
-        # Interpolate body
-        body = interpolate_body_pose(frame_a.body, frame_b.body, t)
-
         # Facial expression (blend between frame expressions)
-        expr_a = frame_a.facial_expression or token.sentiment_label
-        expr_b = frame_b.facial_expression or token.sentiment_label
-        expr_for_posture = expr_a if t < 0.5 else expr_b
         intensity = (
             self.config.sentiment.expression_intensity * token.emphasis
         )
 
-        posture_offset = self._sentiment_posture_offset(expr_for_posture, token.emphasis)
-        composed_body_pose = self._combine_body_pose(body, posture_offset)
-        self._apply_body_pose(composed_body_pose, frame, pose_bones)
-
+        if token.grammar:
+            reset_expression(self.mesh, frame)
         if expr_a == expr_b:
             apply_expression_at_frame(self.mesh, expr_a, frame, intensity)
         else:
@@ -532,6 +691,9 @@ class SignAnimator:
             apply_blended_expression(
                 self.mesh, expr_a, expr_b, t, frame, intensity
             )
+        face = interpolate_face(frame_a.face, frame_b.face, t)
+        if face is not None:
+            apply_face(self.mesh, face, frame)
 
     # ── Arm pose to bones ─────────────────────────────────────
 
@@ -542,7 +704,7 @@ class SignAnimator:
     _HAND_CORRECTION = {
         "left":  Euler((0, -math.pi / 2, 0), "XYZ").to_matrix(),
         "right": Euler((0, math.pi / 2, 0), "XYZ").to_matrix(),
-    }
+    } if Euler else {}
 
     # Forward bias for upper arm bones.
     # The sign data was authored with small rotations that leave the arms
@@ -564,6 +726,11 @@ class SignAnimator:
     ):
         """Set bone rotations for an arm pose."""
         bone_map = ARM_BONE_MAP[side]
+        if arm_pose.wrist_target is not None:
+            from animation.reference_ik import apply_reference_arm
+            error = apply_reference_arm(self.armature, arm_pose, side, frame)
+            self.max_wrist_error = max(self.max_wrist_error, error)
+            return
 
         rotations = {
             bone_map["upper_arm"]: arm_pose.upper_arm_rotation,
@@ -608,6 +775,10 @@ class SignAnimator:
         hand_pose = HAND_POSES.get(shape_name)
         if hand_pose is None:
             return
+        self._apply_hand_pose(hand_pose, side, frame, pose_bones)
+
+    def _apply_hand_pose(self, hand_pose, side, frame, pose_bones):
+        """Apply a complete pose, including source-estimated per-joint bends."""
 
         finger_bones = FINGER_BONES.get(side, {})
         finger_data = {
@@ -631,6 +802,8 @@ class SignAnimator:
                 if bone is None:
                     continue
                 bone.rotation_mode = "XYZ"
+                if self.config.language.demo_mode and side == "right":
+                    rotation = (rotation[0], -rotation[1], -rotation[2])
                 bone.rotation_euler = Euler(rotation, "XYZ")
                 bone.keyframe_insert(
                     data_path="rotation_euler", frame=frame
@@ -644,10 +817,12 @@ class SignAnimator:
         t: float,
         frame: int,
         pose_bones,
+        explicit_a=None,
+        explicit_b=None,
     ):
         """Interpolate between two hand shapes and apply."""
-        pose_a = HAND_POSES.get(shape_a)
-        pose_b = HAND_POSES.get(shape_b)
+        pose_a = explicit_a or HAND_POSES.get(shape_a)
+        pose_b = explicit_b or HAND_POSES.get(shape_b)
 
         if pose_a is None and pose_b is None:
             return
@@ -658,32 +833,7 @@ class SignAnimator:
 
         interpolated = interpolate_hand_pose(pose_a, pose_b, t)
 
-        # Build a temporary entry and apply
-        finger_bones = FINGER_BONES.get(side, {})
-        finger_data = {
-            "thumb": interpolated.thumb,
-            "index": interpolated.index,
-            "middle": interpolated.middle,
-            "ring": interpolated.ring,
-            "pinky": interpolated.pinky,
-        }
-
-        for finger_name, finger_pose in finger_data.items():
-            bone_names = finger_bones.get(finger_name, [])
-            rotations = [
-                finger_pose.seg_1,
-                finger_pose.seg_2,
-                finger_pose.seg_3,
-            ]
-            for bone_name, rotation in zip(bone_names, rotations):
-                bone = pose_bones.get(bone_name)
-                if bone is None:
-                    continue
-                bone.rotation_mode = "XYZ"
-                bone.rotation_euler = Euler(rotation, "XYZ")
-                bone.keyframe_insert(
-                    data_path="rotation_euler", frame=frame
-                )
+        self._apply_hand_pose(interpolated, side, frame, pose_bones)
 
     # ── Body pose to bones ────────────────────────────────────
 
@@ -719,6 +869,14 @@ class SignAnimator:
             hand_rotation=(0, 0, 0),
         )
         neutral_body = BodyPose()
+
+        if self.config.language.demo_mode:
+            from signs.reference_signs import REST_R, REST_L
+            self._apply_body_pose(neutral_body, frame, pose_bones)
+            for side, arm in [("left", REST_R), ("right", REST_L)]:
+                self._apply_arm_pose(arm, side, frame, pose_bones)
+                self._apply_hand_shape("relaxed", side, frame, pose_bones)
+            return
 
         self._apply_arm_pose(neutral_arm, "left", frame, pose_bones)
         self._apply_arm_pose(neutral_arm, "right", frame, pose_bones)

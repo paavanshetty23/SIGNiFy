@@ -1,14 +1,15 @@
-import React from 'react';
 import HeroSection from '../sections/HeroSection';
+import Vocabulary from '../sections/Vocabulary';
 import HowItWorks from '../sections/HowItWorks';
-import Features from '../sections/Features';
+import About from '../sections/About';
 
 export default function HomePage() {
   return (
-    <div className="pt-20">
+    <>
       <HeroSection />
+      <Vocabulary />
       <HowItWorks />
-      <Features />
-    </div>
+      <About />
+    </>
   );
 }

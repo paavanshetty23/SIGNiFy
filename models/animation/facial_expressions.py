@@ -85,6 +85,32 @@ def apply_expression_at_frame(
             key_block.keyframe_insert(data_path="value", frame=frame)
 
 
+FACE_CHANNELS = ('smile', 'smile_closed', 'mouth_frown', 'mouth_open', 'mouth_teeth', 'mouth_round',
+                 'brow_raise', 'brow_lower', 'brow_sad', 'eye_wide', 'eye_squint', 'blink')
+
+
+def interpolate_face(a, b, t):
+    """Blend two sets of measured channels. None means the sign has no face data."""
+    if a is None and b is None:
+        return None
+    a, b = a or {}, b or {}
+    return {name: a.get(name, 0) * (1 - t) + b.get(name, 0) * t for name in {*a, *b}}
+
+
+def apply_face(mesh_obj, face, frame):
+    """Key the channels measured from the source video."""
+    _ensure_bpy()
+    for name in FACE_CHANNELS:
+        keys = mesh_obj.data.shape_keys
+        key = keys.key_blocks.get(name) if keys else None
+        if key is None:
+            # The Blender character has no such shape. An empty one still carries
+            # the value to the displayed avatar.
+            key = mesh_obj.shape_key_add(name=name, from_mix=False)
+        key.value = min(1, max(0, face.get(name, 0)))
+        key.keyframe_insert(data_path='value', frame=frame)
+
+
 def apply_blended_expression(
     mesh_obj,
     label_a: str,

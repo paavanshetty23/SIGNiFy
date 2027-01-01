@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
 from .routes import router
+from .sign_review import router as sign_review_router
 
 # Load environment variables
 load_dotenv()
@@ -39,6 +40,7 @@ app.add_middleware(
 
 # Include routes
 app.include_router(router, prefix="/api")
+app.include_router(sign_review_router, prefix="/api")
 
 # Create storage directory on startup
 @app.on_event("startup")

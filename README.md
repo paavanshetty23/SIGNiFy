@@ -1,5 +1,168 @@
 # Signify 🎥✨
 
+**Try it in your browser: https://paavanshetty23.github.io/SIGNiFy/** ([how the website works and how to collect reviews](docs/WEBSITE.md))
+
+See the [review and demo checklist](docs/NEXT_ACTIONS.md) for the next project milestone.
+The [video-to-avatar guide](docs/VIDEO_TO_AVATAR.md) documents how to acquire an original source, author its motion, and validate new signs.
+The [speech-to-ISL plan guide](docs/SPEECH_TO_ISL.md) documents clause timing, explanation links and the video review workflow.
+
+## Female VRM preview and independent motion
+
+Fresh previews now default to a locally bundled female VRM avatar with skinned,
+articulated hands. Avatar style lets you compare it with the original procedural
+model. The avatar and motion JSON are downloadable separately; the original GLB
+remains a compatibility export. Existing jobs need a fresh preview to obtain a
+motion profile. Both Library and video results support the new viewer.
+
+The change includes rest-pose/palm mapping, arm reach, fingertip adjustments,
+calibrated face anchors, deterministic motion filtering and independent facial
+cues. Retargeted contact and ISL correctness remain unreviewed. Read
+[avatar research, asset attribution, architecture and limitations](docs/AVATAR_RESEARCH.md).
+
+The avatar revision passed 101 Python tests and 11 frontend motion/playback
+tests, lint/build, and a 2,334-frame geometry review against the bundled VRM rig.
+
+## Grammar-aware sentence candidates
+
+The Library workbench now defaults to a bounded sentence-planning profile.
+Try **You go home.** or **Are you happy?** and select **Analyze sentence plan**.
+It shows semantic roles, a candidate gloss order, clause-scoped face/head cues,
+retained tense/aspect, missing resources and unresolved meaning before rendering.
+Supported clauses use active-pose bridges rather than returning to rest after
+every dictionary sign. Signer approval remains pending.
+
+Video-to-avatar processing uses the same planner. Unavailable constructions
+return a transcript and reviewable plan (`render_status: plan_only`), rather
+than a misleading partial sentence animation. **Isolated vocabulary review**
+is a separate explicit mode. No Groq key is required for text planning.
+
+Read [the grammar research, supported scope and verification instructions](docs/ISL_GRAMMAR.md).
+This is not full ISL grammar: regional variation, spatial agreement, classifiers,
+discourse and missing grammatical motions require further signer-led work.
+
+## Current milestone: ISL vocabulary demonstration
+
+Open `/library` for a no-key text-to-animation workbench. It contains 24
+ISLRTC reference-based motion candidates: hello, goodbye, thank you,
+please, sorry, yes, no, help, water, food, good, bad, happy, sad, friend, home,
+come, go, you, what. Each sign has an exact original
+video link, selected variant, publisher check, full reference window,
+sampled-frame observations, research-file fingerprint, and review status.
+Original videos load only when requested. Candidate previews have play,
+pause, seeking, unsupported-word display, and GLB download controls.
+
+The animations **require review by an ISL signer**. Full source clips have been analyzed with MediaPipe Holistic. Wrist trajectories,
+palm orientations, and critical handshapes are authored to preserve contact.
+Tracking contributes subtle head motion and noncritical finger bends; coverage
+is not an accuracy score. Gathered fingertips are calibrated to the avatar's
+finger lengths; complete hand orientations interpolate with quaternion slerp.
+Depth, contacts and facial markers remain approximate. This is not measured
+3D motion capture.
+This prototype is not a grammatical ISL translator. No signer has approved
+these animations, and source identity checks do not imply motion correctness.
+
+The avatar is now an original stylized female bust with a shaped face,
+shoulder-length hair, detailed eyes, a fitted blue blouse, rounded arms, and articulated
+fingers with rounded tips and nails. Torso and sleeves form a continuous
+garment mesh. The browser uses a clean studio backdrop and soft lighting.
+All geometry is generated locally; no external avatar asset is required.
+The avatar has visible, separately weighted finger segments. The new
+reference candidates use baked wrist-target placement instead of relying
+on the older assumed shoulder rotations. Vocabulary review uses these isolated motions and neutral holds for missing
+words. Sentence mode uses the grammar planner described above and withholds
+animation if any required construction or motion is missing.
+
+Source provenance is tracked in `models/signs/isl_reference_library.json`.
+Refined motion estimates and quality counts are in `models/signs/isl_reference_tracks.json`.
+To reproduce them, use a separate Python 3.11 environment with
+`requirements_reference_motion.txt`, run `tools/track_isl_references.py`, then
+`tools/build_reference_tracks.py`. Raw landmarks stay under ignored `data/`.
+The original ISLRTC clips used for research remain in ignored `data/isl_references/`;
+they are not redistributed in this repository. Usage guidance and attribution
+are recorded in the manifest; commercial clearance has not been obtained.
+For local research, `python tools/fetch_isl_references.py` re-fetches the selected
+videos using yt-dlp and records their SHA-256 fingerprints. The discovery
+index is AI4Bharat's published dictionary index; original publisher identity
+was checked separately against original YouTube metadata.
+In vocabulary review, unsupported words are displayed while the avatar rests; the demo disables
+approximate gesture synthesis and the old generic-handshape spelling fallback.
+
+Video playback drives the avatar's animation clock, including pause and seek.
+Grammar-mode output intervals are estimated within source clauses after reordering;
+original token times remain provenance, not measured word alignment.
+Long transcripts (over 1,200 characters) and invalid/missing segment times
+skip rendering with an explanation. The transcript remains downloadable if
+rendering fails. Failed speech API calls never substitute demo text.
+
+### Run locally on Windows
+
+Use Python 3.11 for the pinned backend dependencies, Node.js, Blender 4.5,
+and ffmpeg. Copy `.env.example` to `.env`, set a real `GROQ_API_KEY`, and set
+`BLENDER_PATH` / `FFMPEG_PATH` if the executables are not on PATH.
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+# Optional local ffmpeg binary if ffmpeg is not on PATH:
+.venv/Scripts/python.exe -m pip install imageio-ffmpeg
+./tools/start_backend.ps1
+```
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+Open http://127.0.0.1:5173/process and upload a short video (100 MB maximum).
+Or open http://127.0.0.1:5173/library and enter text, without a Groq API key.
+The local proxy defaults to port 8000; Docker uses its backend service name.
+Use `./tools/start_backend.ps1 -Stub` only for fixed sample transcription.
+Stub results carry a prominent demo-data label and do not describe the upload.
+The helper detects the project-local portable Blender used during validation.
+
+### Validation commands
+
+```powershell
+.venv/Scripts/python.exe -m unittest discover -s models/pipeline -p 'test_*.py'
+.venv/Scripts/python.exe -m unittest discover -s backend/tests -v
+node --test frontend/src/animationTiming.test.mjs
+# Inspect a generated GLB and confirm neutral holds for unsupported words:
+.venv/Scripts/python.exe tools/validate_demo_export.py data/<job-id>.glb
+cd frontend
+npm.cmd run lint
+npm.cmd run build
+```
+
+The November 29, 2026 validation used Python 3.14 with an isolated local install
+of scikit-learn because Python 3.11 was unavailable on that machine. This does
+not validate installing the older pinned requirements on Python 3.14.
+Actual ffmpeg extraction, Blender 4.5.1 GLB export, and browser loading/playback
+were exercised using a synthetic video and explicitly labelled stub transcript.
+The latest grammar revision passed 98 Python regression tests, four playback
+timing tests, lint, and the production frontend build. Its real Blender clause
+export and live browser planning, blocked-resource feedback, playback and seeking
+were also checked. The sample GLB
+contained nine timed units and passed 36 arm/hand/finger track checks for its
+unsupported word. Video streaming supports HTTP byte ranges for browser seeking.
+The contact-calibrated revision validates all twenty candidates with
+	ools/review_reference_motion.py inside Blender. It produces a GLB, timing
+sidecar, evaluated fingertip coordinates, per-frame arm-rotation measurements,
+and diagnostic images under ignored data/motion-review/. Run the GLB validator
+against data/motion-review/review.glb afterward. The rotation and contact
+measurements check avatar mechanics; they do not establish ISL accuracy.
+The latest mechanical checks keep gathered fingertip clusters within 0.025 m,
+place the water thumb within 0.035 m of the avatar's mouth anchor, and reject
+arm rotation steps of 35 degrees or more at 30 fps. These are rig tolerances,
+not language-quality scores. A saved-scene re-export removes obsolete actions
+so the browser cannot blend earlier candidate motions into the latest one.
+The source durations are retained instead of compressing every sign into two
+seconds. Exact authored contact and reversal keys survive track resampling.
+Real Groq recognition and linguistic correctness still require a real recording,
+credentials, and ISL signer review. Generated samples are under ignored `data/`.
+
 > **Video transcription and key phrase extraction to support sign language translation and accessibility**
 
 Signify is a web application that transcribes video content using GROQ Whisper Large V3 Turbo and extracts key phrases to help create sign language translations. Built with React, FastAPI, and Docker.

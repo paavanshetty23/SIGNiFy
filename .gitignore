@@ -13,6 +13,7 @@ __pycache__/
 htmlcov/
 .tox/
 .venv/
+.tools/
 venv/
 env/
 ENV/
@@ -44,6 +45,7 @@ pnpm-debug.log*
 # Data and generated artifacts
 backend/data/
 data/
+!frontend/src/data/
 uploads/
 processed_sequences/
 models/output/
@@ -74,3 +76,7 @@ Thumbs.db
 
 # Docker overrides
 docker-compose.override.yml
+
+# Local working copies
+Claude outputs/
+output/

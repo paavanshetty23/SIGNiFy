@@ -1,94 +1,54 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import logo from '../imgs/logo.png';
+import logo from '../imgs/logo.svg';
+import { goTo } from '../navigate';
+import { link, SITE } from '../site';
 
-export default function Navbar() {
+// Video upload needs the backend, so the public website leaves it out.
+const LINKS = [
+  { href: '/library', label: 'Sign library', page: 'library' },
+  { href: '/process', label: 'Video to signing', page: 'process' },
+  { href: '/review', label: 'Review signs', page: 'review' },
+  { href: '/#about', label: 'About', page: 'home' },
+].filter((item) => !SITE || item.page !== 'process');
+
+export default function Navbar({ currentPage = 'home' }) {
   const [isOpen, setIsOpen] = useState(false);
-
-  const navLinks = [
-    { href: '#how', label: 'How It Works' },
-    { href: '#features', label: 'Features' },
-    { href: '#about', label: 'About' },
-  ];
+  const home = currentPage === 'home';
+  const follow = (event, item) => {
+    goTo(event, item.href, item.page);
+    setIsOpen(false);
+  };
+  const isCurrent = (item) => item.page === currentPage && !item.href.includes('#');
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo */}
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              // SPA navigation: dispatch a navigate event consumed by App
-              window.history.pushState({}, '', '/');
-              window.dispatchEvent(new CustomEvent('navigate', { detail: 'home' }));
-            }}
-            className="flex items-center gap-2 flex-shrink-0 group"
-            aria-label="Signify home"
-          >
-            <img src={logo} alt="Signify logo" className="h-10 w-auto" />
-            <span className="brand-wordmark">Signify</span>
-          </a>
-
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-gray-700 hover:text-teal-600 transition"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-
-          {/* CTA + Mobile Menu */}
-          <div className="flex items-center gap-4">
-            <a
-              href="#upload"
-              className="hidden sm:inline-flex btn btn-primary text-sm"
-            >
-              Try Signify
-            </a>
-            
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="md:hidden p-2 text-gray-700 hover:text-teal-600"
-              aria-label="Toggle menu"
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Menu */}
-        {isOpen && (
-          <div className="md:hidden border-t border-gray-100 py-4">
-            <div className="flex flex-col gap-3">
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-teal-600"
-                  onClick={() => setIsOpen(false)}
-                >
-                  {link.label}
-                </a>
-              ))}
-              <a
-                href="#upload"
-                className="btn btn-primary text-sm mx-4 text-center"
-                onClick={() => setIsOpen(false)}
-              >
-                Try Signify
-              </a>
-            </div>
-          </div>
-        )}
+    <nav aria-label="Main" className={`sticky top-0 z-50 ${home ? 'bg-mint' : 'border-b border-line bg-white'}`}>
+      <div className="wrap flex h-16 items-center justify-between">
+        <a href={link('/')} onClick={(event) => follow(event, { href: '/', page: 'home' })} className="flex items-center gap-2" aria-label="Signify home">
+          <img src={logo} alt="" className="h-[3.25rem] w-auto" />
+          <span className="text-2xl font-extrabold tracking-tight">Signify</span>
+        </a>
+        <ul className="hidden gap-7 md:flex">
+          {LINKS.map((item) => (
+            <li key={item.label}>
+              <a href={link(item.href)} onClick={(event) => follow(event, item)} aria-current={isCurrent(item) ? 'page' : undefined}
+                className={`font-semibold decoration-[3px] underline-offset-8 hover:underline ${isCurrent(item) ? 'underline' : ''}`}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={() => setIsOpen(!isOpen)} className="-mr-2 p-2 md:hidden" aria-expanded={isOpen} aria-label={isOpen ? 'Close menu' : 'Open menu'}>
+          {isOpen ? <X size={26} /> : <Menu size={26} />}
+        </button>
       </div>
+      {isOpen && (
+        <ul className="wrap pb-4 md:hidden">
+          {LINKS.map((item) => (
+            <li key={item.label}>
+              <a href={link(item.href)} onClick={(event) => follow(event, item)} aria-current={isCurrent(item) ? 'page' : undefined} className="block py-2.5 text-xl font-semibold">{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      )}
     </nav>
   );
 }

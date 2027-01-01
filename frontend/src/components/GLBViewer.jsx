@@ -2,28 +2,41 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { animationTimeAt } from '../animationTiming.mjs';
 
-function GLBViewer({ url }) {
+const EMPTY_TIMELINE = [];
+
+function GLBViewer({ url, mediaRef, timeline = EMPTY_TIMELINE, fps = 30, playbackTime }) {
   const containerRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isPlaying, setIsPlaying] = useState(true);
   const [hasAnimation, setHasAnimation] = useState(false);
+  const playingRef = useRef(isPlaying);
+  const controlled = typeof playbackTime === 'number';
+  const playbackRef = useRef(playbackTime);
+  useEffect(() => { playbackRef.current = playbackTime; }, [playbackTime]);
+  useEffect(() => { playingRef.current = isPlaying; }, [isPlaying]);
 
   useEffect(() => {
     if (!url || !containerRef.current) return;
+    setLoading(true);
+    setError('');
+    setHasAnimation(false);
 
     const container = containerRef.current;
     const width = container.clientWidth;
     const height = Math.max(container.clientHeight, 320);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf5f7fb);
+    scene.background = new THREE.Color(0xe6f3ec);
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.set(0, 1.2, 2.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     renderer.setPixelRatio(window.devicePixelRatio || 1);
     renderer.setSize(width, height);
     container.innerHTML = '';
@@ -33,15 +46,19 @@ function GLBViewer({ url }) {
     controls.enableDamping = true;
     controls.target.set(0, 1.0, 0);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x999999, 1.1);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x8a9f9a, 1.6);
     scene.add(hemi);
 
-    const dir = new THREE.DirectionalLight(0xffffff, 0.9);
-    dir.position.set(3, 5, 2);
+    const dir = new THREE.DirectionalLight(0xfff3e6, 2.2);
+    dir.position.set(-3, 5, 4);
     scene.add(dir);
 
-    const grid = new THREE.GridHelper(6, 12, 0xd0d7de, 0xe5e7eb);
-    scene.add(grid);
+    const fill = new THREE.DirectionalLight(0xe5f1ff, 0.85);
+    fill.position.set(3, 2, 3);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.1);
+    rim.position.set(2, 4, -2);
+    scene.add(rim);
 
     const loader = new GLTFLoader();
     const clock = new THREE.Clock();
@@ -63,9 +80,9 @@ function GLBViewer({ url }) {
           actions = gltf.animations.map((clip) => {
             const action = mixer.clipAction(clip);
             action.reset();
-            action.setLoop(THREE.LoopRepeat, Infinity);
-            action.clampWhenFinished = false;
-            action.setEffectiveTimeScale(2.0); // Make motion visible quickly in preview.
+            action.setLoop(THREE.LoopOnce, 1);
+            action.clampWhenFinished = true;
+            action.setEffectiveTimeScale(1.0);
             action.play();
             return action;
           });
@@ -81,9 +98,9 @@ function GLBViewer({ url }) {
           model.position.sub(center);
           model.position.y += size.y * 0.5;
 
-          const maxDim = Math.max(size.x, size.y, size.z);
-          const z = maxDim * 2.2;
-          camera.position.set(0, Math.max(1.2, size.y), z);
+          const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+          const z = Math.max(size.y / (2 * Math.tan(halfFov)), size.x / (2 * camera.aspect * Math.tan(halfFov))) * 1.2 + size.z / 2;
+          camera.position.set(0, size.y * 0.5, z);
           camera.lookAt(0, size.y * 0.5, 0);
           controls.target.set(0, size.y * 0.5, 0);
           controls.update();
@@ -112,10 +129,13 @@ function GLBViewer({ url }) {
       animationId = requestAnimationFrame(animate);
       const delta = clock.getDelta();
       if (mixer) {
-        actions.forEach((action) => {
-          action.paused = !isPlaying;
-        });
-        mixer.update(delta);
+        if (mediaRef || controlled) {
+          const time = controlled ? playbackRef.current : animationTimeAt(mediaRef.current?.currentTime || 0, timeline, fps);
+          actions.forEach(action => { action.paused = false; action.enabled = true; });
+          mixer.setTime(time);
+        } else if (playingRef.current) {
+          mixer.update(delta);
+        }
       }
       controls.update();
       renderer.render(scene, camera);
@@ -129,25 +149,34 @@ function GLBViewer({ url }) {
       window.removeEventListener('resize', onResize);
       cancelAnimationFrame(animationId);
       controls.dispose();
+      if (mixer) mixer.stopAllAction();
+      scene.traverse(object => {
+        object.geometry?.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.filter(Boolean).forEach(material => {
+          Object.values(material).forEach(value => { if (value?.isTexture) value.dispose(); });
+          material.dispose();
+        });
+      });
       renderer.dispose();
       scene.clear();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [url, isPlaying]);
+  }, [url, mediaRef, timeline, fps, controlled]);
 
   return (
     <div className="space-y-3">
-      <div ref={containerRef} className="w-full h-80 rounded-xl border border-gray-200 bg-white" />
+      <div ref={containerRef} className="w-full h-80 overflow-hidden rounded-xl bg-mist" />
       {loading && <p className="text-sm text-gray-600">Loading 3D preview...</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {hasAnimation && (
+      {hasAnimation && !mediaRef && !controlled && (
         <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => setIsPlaying((prev) => !prev)}
-            className="px-3 py-1.5 text-xs font-semibold text-gray-900 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            className="btn btn-primary !px-3.5 !py-1.5"
           >
             {isPlaying ? 'Pause' : 'Play'}
           </button>

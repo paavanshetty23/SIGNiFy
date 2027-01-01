@@ -1,85 +1,51 @@
-import React from 'react';
-import { Upload, Zap, Brain, Sparkles } from 'lucide-react';
-import Card from '../components/Card';
+import { goTo } from '../navigate';
+import { link, SITE } from '../site';
+import signYou from '../imgs/sign-you.webp';
+import signHappy from '../imgs/sign-happy.webp';
 
 export default function HowItWorks() {
-  const steps = [
-    {
-      icon: Upload,
-      title: 'Upload Video',
-      description: 'Upload a local file or paste a YouTube URL to get started'
-    },
-    {
-      icon: Zap,
-      title: 'AI Transcription',
-      description: 'Powered by GROQ Whisper—fast, accurate speech recognition'
-    },
-    {
-      icon: Brain,
-      title: 'NLP Extraction',
-      description: 'Intelligent key phrase extraction optimized for sign language'
-    },
-    {
-      icon: Sparkles,
-      title: 'Export & Animate',
-      description: 'Download JSON or generate GLB 3D models for sign avatars'
-    },
-  ];
-
   return (
-    <section id="how" className="py-20 bg-gradient-to-br from-gray-50 to-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-16 animate-fade-in">
-          <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            How Signify Works
-          </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            A streamlined AI pipeline that transforms video into structured, actionable transcription data
+    <section id="how" className="bg-mint">
+      <div className="wrap pt-20 lg:pt-28">
+        <div className="mb-12 grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <h2>ISL is not English with hands.</h2>
+          <p className="max-w-[36rem] text-lg">
+            It has its own word order, and the face does part of the grammar. Signify plans the sentence in ISL first, then moves the avatar. Here is one sentence going through.
           </p>
         </div>
 
-        {/* Steps Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <Card key={index} className="relative group">
-                {/* Step Number Badge */}
-                <div className="absolute -top-4 -right-4 w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-600 text-white flex items-center justify-center font-bold shadow-lg">
-                  {index + 1}
-                </div>
+        <div className="sentence">
+          <p className="sentence-label font-semibold">In English</p>
+          <p className="sentence-word">Are</p>
+          <p className="sentence-word">you</p>
+          <p className="sentence-word">happy?</p>
 
-                {/* Icon */}
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-teal-100 to-teal-50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <Icon size={28} className="text-teal-600" />
-                </div>
+          <p className="sentence-label font-semibold">Signs in order</p>
+          <p className="leading-snug">No separate sign for “are”</p>
+          <p className="sentence-word uppercase">You</p>
+          <p className="sentence-word uppercase">Happy</p>
 
-                {/* Content */}
-                <h3 className="text-xl font-bold text-gray-900 mb-2">
-                  {step.title}
-                </h3>
-                <p className="text-gray-600">
-                  {step.description}
-                </p>
-
-                {/* Connector Line (hidden on last) */}
-                {index < steps.length - 1 && (
-                  <div className="hidden lg:block absolute left-full top-1/2 -translate-y-1/2 w-8 h-0.5 bg-gradient-to-r from-teal-200 to-transparent" />
-                )}
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="text-center mt-16">
-          <p className="text-gray-600 mb-6">
-            Ready to get started? No credit card required.
+          <p className="sentence-label font-semibold">On the face</p>
+          <p className="hidden md:block" />
+          <p className="col-span-3 md:col-span-2">
+            <span className="block rounded-md bg-ink px-4 py-2.5 leading-snug text-white">Eyes wide, head forward: this is a yes or no question</span>
           </p>
-          <a href="#upload" className="btn btn-primary btn-lg">
-            Try Signify Now
-          </a>
+
+          <p className="sentence-label !pb-0 font-semibold">On the avatar</p>
+          <p className="!p-0" />
+          <div className="!pb-0 !pl-0"><img src={signYou} alt="Avatar signing YOU, pointing forward" loading="lazy" width="480" height="480" className="block w-full max-w-[380px]" /></div>
+          <div className="!pb-0 !pl-0"><img src={signHappy} alt="Avatar signing HAPPY with both hands" loading="lazy" width="480" height="480" className="block w-full max-w-[380px]" /></div>
+        </div>
+      </div>
+      <div className="bg-ink text-white">
+        <div className="wrap flex flex-col gap-5 py-9 md:flex-row md:items-center md:justify-between">
+          <p className="max-w-[46rem] text-lg">
+            {SITE ? 'Do you sign ISL? Play each sign beside its source video and tell us what is right and what is wrong.'
+              : 'Have a video instead? Signify transcribes the speech, plans each sentence, and plays the signing in time with your clip.'}
+          </p>
+          {SITE
+            ? <a href={link('/review')} onClick={(event) => goTo(event, '/review', 'review')} className="btn btn-accent shrink-0">Review the signs</a>
+            : <a href={link('/process')} onClick={(event) => goTo(event, '/process', 'process')} className="btn btn-accent shrink-0">Upload a video</a>}
         </div>
       </div>
     </section>

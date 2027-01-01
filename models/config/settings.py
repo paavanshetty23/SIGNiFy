@@ -44,6 +44,7 @@ class LanguageSettings:
     """Sign language selection and fallback configuration."""
 
     primary_language: str = "isl"     # "isl", "bsl", "asl"
+    demo_mode: bool = False
     fallback_language: str = "asl"    # Fallback when sign not found
     enable_fingerspelling: bool = True  # Fingerspell unknown words
 

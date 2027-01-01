@@ -10,8 +10,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@pixiv/three-vrm": "3.6.0",
     "axios": "^1.6.5",
     "lucide-react": "^1.14.0",
+    "pyodide": "314.0.8",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "three": "^0.173.0"

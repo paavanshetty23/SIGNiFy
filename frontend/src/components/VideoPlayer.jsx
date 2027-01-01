@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { AlertCircle } from 'lucide-react';
 
-export default function VideoPlayer({ result, jobId }) {
+export default function VideoPlayer({ result, jobId, mediaRef, onTimeUpdate, onPlaybackChange, onLoadedMetadata }) {
   const [videoUrl, setVideoUrl] = useState('');
   const [isYouTube, setIsYouTube] = useState(false);
   const [youtubeVideoId, setYoutubeVideoId] = useState('');
@@ -70,8 +70,14 @@ export default function VideoPlayer({ result, jobId }) {
         </div>
       ) : videoUrl ? (
         <video
+          ref={mediaRef}
+          onTimeUpdate={onTimeUpdate}
+          onSeeked={onTimeUpdate}
+          onLoadedMetadata={onLoadedMetadata}
+          onPlay={() => onPlaybackChange?.(true)}
+          onPause={() => onPlaybackChange?.(false)}
+          onEnded={() => onPlaybackChange?.(false)}
           controls
-          autoPlay
           className="w-full h-auto rounded-lg bg-gray-900"
           src={videoUrl}
         >

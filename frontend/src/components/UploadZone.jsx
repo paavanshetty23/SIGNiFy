@@ -1,14 +1,12 @@
-import React, { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Upload, Play } from 'lucide-react';
-import Card from './Card';
 import Button from './Button';
 
-export default function UploadZone({ onFileSelect, onUrlSubmit, isLoading = false }) {
+export default function UploadZone({ onFileSelect, onUrlSubmit, isLoading = false, allowYoutube = true }) {
   const [mode, setMode] = useState('file');
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
-  const fileInputRef = useRef(null);
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -29,7 +27,6 @@ export default function UploadZone({ onFileSelect, onUrlSubmit, isLoading = fals
 
   const handleFile = (file) => {
     setSelectedFile(file);
-    onFileSelect(file);
   };
 
   const handleFileInput = (e) => {
@@ -47,82 +44,58 @@ export default function UploadZone({ onFileSelect, onUrlSubmit, isLoading = fals
   return (
     <div id="upload" className="w-full">
       {/* Mode Tabs */}
-      <div className="flex gap-2 mb-6 bg-gray-100 p-1 rounded-lg w-fit">
+      {allowYoutube && <div className="flex gap-1 mb-4" role="group" aria-label="Video source">
         <button
+          type="button"
+          aria-pressed={mode === 'file'}
           onClick={() => setMode('file')}
-          className={`px-4 py-2 rounded-md font-medium transition-all ${
-            mode === 'file'
-              ? 'bg-white text-teal-600 shadow-sm'
-              : 'text-gray-700 hover:text-gray-900'
-          }`}
+          className="toggle"
         >
           <Upload size={16} className="inline mr-2" />
           Upload File
         </button>
         <button
+          type="button"
+          aria-pressed={mode === 'youtube'}
           onClick={() => setMode('youtube')}
-          className={`px-4 py-2 rounded-md font-medium transition-all ${
-            mode === 'youtube'
-              ? 'bg-white text-teal-600 shadow-sm'
-              : 'text-gray-700 hover:text-gray-900'
-          }`}
+          className="toggle"
         >
           <Play size={16} className="inline mr-2" />
           YouTube URL
         </button>
-      </div>
+      </div>}
 
       {/* File Upload Mode */}
       {mode === 'file' && (
-        <Card className="animate-fade-in">
-          <div
-            onDragEnter={handleDrag}
-            onDragLeave={handleDrag}
-            onDragOver={handleDrag}
-            onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-all ${
-              dragActive
-                ? 'border-teal-500 bg-teal-50'
-                : 'border-gray-300 hover:border-teal-300'
-            }`}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              onChange={handleFileInput}
-              accept="video/*,audio/*"
-              className="hidden"
-              disabled={isLoading}
-            />
-
-            <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 rounded-full bg-teal-100 flex items-center justify-center">
-                <Upload size={32} className="text-teal-600" />
-              </div>
-            </div>
-
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              Drop your video here or click to browse
-            </h3>
-            <p className="text-gray-600 mb-4">
-              Supports MP4, WebM, MOV, AVI, MP3, WAV up to 500MB
-            </p>
-
-            {selectedFile && (
-              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-sm text-green-800 font-medium">
-                  ✓ {selectedFile.name}
-                </p>
-              </div>
-            )}
-          </div>
-        </Card>
+        <label
+          onDragEnter={handleDrag}
+          onDragLeave={handleDrag}
+          onDragOver={handleDrag}
+          onDrop={handleDrop}
+          className={`flex min-h-[22rem] cursor-pointer flex-col items-center justify-center rounded-2xl border-[3px] border-dashed border-ink p-8 text-center focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 focus-within:outline-teal-700 ${
+            dragActive ? 'bg-teal-300' : 'bg-mint hover:bg-teal-200'
+          }`}
+        >
+          <input
+            type="file"
+            onChange={handleFileInput}
+            accept="video/*,audio/*"
+            className="sr-only"
+            disabled={isLoading}
+          />
+          <Upload size={44} strokeWidth={2.25} />
+          <span className="mt-4 max-w-full break-words text-3xl font-bold leading-tight">
+            {selectedFile ? selectedFile.name : 'Drop a video here, or click to choose one'}
+          </span>
+          <span className="mt-3 max-w-[30rem]">
+            {selectedFile ? 'Click to choose a different file.' : 'MP4, WebM, MOV, AVI, MKV, MP3, WAV or M4A, up to 100 MB. Clips of about 30 seconds work best.'}
+          </span>
+        </label>
       )}
 
       {/* YouTube URL Mode */}
       {mode === 'youtube' && (
-        <Card className="animate-fade-in">
+        <div className="card p-6">
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-900 mb-2">
@@ -133,7 +106,7 @@ export default function UploadZone({ onFileSelect, onUrlSubmit, isLoading = fals
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
                 placeholder="https://www.youtube.com/watch?v=..."
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="w-full px-4 py-3"
                 disabled={isLoading}
               />
             </div>
@@ -141,7 +114,7 @@ export default function UploadZone({ onFileSelect, onUrlSubmit, isLoading = fals
               Paste the URL of any public YouTube video to transcribe
             </p>
           </div>
-        </Card>
+        </div>
       )}
 
       {/* Process Button */}
@@ -158,7 +131,7 @@ export default function UploadZone({ onFileSelect, onUrlSubmit, isLoading = fals
           size="lg"
           className="w-full sm:w-auto"
         >
-          Process Video
+          Turn into signing
         </Button>
       </div>
     </div>

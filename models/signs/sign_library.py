@@ -10,7 +10,7 @@ separate modules (isl_signs.py, bsl_signs.py, asl_signs.py).
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import math
 
 
@@ -37,6 +37,12 @@ class ArmPose:
 
     # Hand/wrist rotation
     hand_rotation: Tuple[float, float, float] = (0.0, 0.0, 0.0)
+    # Optional reference-authoring controls in armature coordinates (metres).
+    wrist_target: Optional[Tuple[float, float, float]] = None
+    finger_direction: Optional[Tuple[float, float, float]] = None
+    palm_normal: Optional[Tuple[float, float, float]] = None
+    # Direction the elbow points, away from the shoulder-to-wrist line. None uses the solver default.
+    elbow_pole: Optional[Tuple[float, float, float]] = None
 
 
 @dataclass
@@ -69,6 +75,8 @@ class SignFrame:
     # Hand shapes (references to HandPose names from hand_poses.py)
     left_hand_shape: str = "relaxed"
     right_hand_shape: str = "relaxed"
+    left_hand_pose: Optional[Any] = None
+    right_hand_pose: Optional[Any] = None
 
     # Arm positions
     left_arm: ArmPose = field(default_factory=ArmPose)
@@ -79,6 +87,7 @@ class SignFrame:
 
     # Non-manual markers
     facial_expression: Optional[str] = None  # Override sentiment expression
+    face: Optional[Dict[str, float]] = None  # Measured expression channels, 0 to 1
     mouth_shape: Optional[str] = None        # Mouthing pattern (e.g., "hello")
 
     # Motion type hint (for the animator to apply motion curves)

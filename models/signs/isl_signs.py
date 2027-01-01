@@ -2423,7 +2423,7 @@ def _run_exhaustive_semantic_alias_review() -> Dict[str, Any]:
                 "reason": reason,
             })
 
-            if target not in by_word and target not in new_signs:
+            if target not in by_word and target not in new_signs and target not in _SEMANTIC_PROPER_NAME_HINTS:
                 new_sign = _build_semantic_split_sign(target, canonical_sign)
                 new_signs[target] = new_sign
                 known_words.add(target)

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { link, SITE } from './site';
 
 const API_BASE_URL = '/api';
 
@@ -8,6 +9,16 @@ export const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+// The public website has no backend; the browser answers these calls itself.
+let site;
+if (SITE) {
+  api.defaults.adapter = async (config) => {
+    site ??= await import('./staticApi');
+    return site.staticAdapter(config);
+  };
+}
+export const previewMotion = jobId => (SITE ? site.motionOf(jobId) : `/api/preview-motion/${jobId}`);
+export const signMotion = slug => (SITE ? link(`/data/signs/${slug}.motion.json`) : `/api/signs/${slug}/motion`);
 
 export const processVideo = async (file = null, youtubeUrl = null) => {
   if (file) {

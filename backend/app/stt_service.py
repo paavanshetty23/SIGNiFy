@@ -38,13 +38,13 @@ class STTService:
         if self.stub_mode:
             return self._stub_transcribe(audio_path)
         
-        try:
-            return await self._real_transcribe(audio_path)
-        except Exception as e:
-            logger.error(f"Transcription failed: {e}")
-            # Fallback to stub if real API fails
-            logger.warning("Falling back to stub mode")
-            return self._stub_transcribe(audio_path)
+        if not self.api_key or self.api_key == "your_groq_api_key_here":
+            raise RuntimeError("Set GROQ_API_KEY for real transcription, or explicitly enable STUB_MODE for demo data.")
+        result = await self._real_transcribe(audio_path)
+        if not result["text"].strip():
+            raise RuntimeError("No speech was detected in this recording.")
+        result["is_demo"] = False
+        return result
     
     async def _real_transcribe(self, audio_path: Path) -> Dict[str, Any]:
         """Call real GROQ API for transcription."""
@@ -61,7 +61,8 @@ class STTService:
             data = {
                 "model": "whisper-large-v3-turbo",
                 "response_format": "verbose_json",
-                "temperature": 0.0
+                "temperature": 0.0,
+                "timestamp_granularities[]": ["segment", "word"],
             }
             
             async with httpx.AsyncClient(timeout=300.0) as client:
@@ -84,6 +85,7 @@ class STTService:
         return {
             "text": result.get("text", ""),
             "segments": segments,
+            "words": result.get("words", []),
             "language": result.get("language", "en")
         }
     
@@ -93,12 +95,7 @@ class STTService:
         
         # Return a plausible mock transcript
         mock_text = (
-            "Hello everyone. Welcome to this demonstration of our sign language "
-            "translation system. Machine learning and artificial intelligence "
-            "are transforming how we communicate. This technology will help make "
-            "content more accessible to the deaf and hard of hearing community. "
-            "We use advanced speech recognition to transcribe audio, then extract "
-            "key words and phrases for sign language animation. Thank you for watching."
+            "Hello friend. Please help. Water and food. Thank you. Goodbye."
         )
         
         # Create mock segments
@@ -119,6 +116,7 @@ class STTService:
         
         return {
             "text": mock_text,
+            "is_demo": True,
             "segments": segments,
             "language": "en"
         }

@@ -44,8 +44,8 @@ CHARACTER_NAME = "SignLanguageSigner"
 ARMATURE_NAME = "SignerArmature"
 BODY_MESH_NAME = "SignerBody"
 HEAD_MESH_NAME = "SignerHead"
-SKIN_COLOR = (0.76, 0.60, 0.47, 1.0)   # Warm skin tone
-CLOTHING_COLOR = (0.15, 0.25, 0.35, 1.0)  # Dark blue shirt
+SKIN_COLOR = (0.58, 0.34, 0.22, 1.0)
+CLOTHING_COLOR = (0.035, 0.13, 0.22, 1.0)
 EYE_WHITE_COLOR = (0.95, 0.95, 0.95, 1.0)
 EYE_IRIS_COLOR = (0.18, 0.12, 0.06, 1.0)  # Dark brown iris
 EYEBROW_COLOR = (0.12, 0.08, 0.05, 1.0)   # Dark brown
@@ -70,6 +70,9 @@ def clear_scene():
     for block in bpy.data.armatures:
         if block.users == 0:
             bpy.data.armatures.remove(block)
+    for block in bpy.data.actions:
+        if block.users == 0:
+            bpy.data.actions.remove(block)
 
 
 def create_materials():
@@ -104,7 +107,7 @@ def create_materials():
         noise.inputs["Detail"].default_value = detail
         noise.inputs["Roughness"].default_value = 0.5
         bump.inputs["Strength"].default_value = strength
-        bump.inputs["Distance"].default_value = 0.08
+        bump.inputs["Distance"].default_value = 0.0005
 
         links.new(tex_coord.outputs["Object"], mapping.inputs["Vector"])
         links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
@@ -158,7 +161,7 @@ def create_materials():
     if bsdf:
         _set_bsdf_input(bsdf, "Base Color", SKIN_COLOR)
         _set_bsdf_input(bsdf, "Roughness", 0.56)
-        _set_bsdf_input(bsdf, "Subsurface Weight", 0.36)
+        _set_bsdf_input(bsdf, "Subsurface Weight", 0.12)
         _set_bsdf_input(bsdf, "Subsurface Radius", (1.0, 0.38, 0.25))
         _set_bsdf_input(bsdf, "Specular IOR Level", 0.22)
     _add_subtle_bump(skin_mat, scale=30.0, detail=4.5, strength=0.028)
@@ -304,9 +307,16 @@ def create_body_mesh(skin_mat, cloth_mat) -> 'bpy.types.Object':
     body_obj.select_set(True)
 
     bm = bmesh.new()
+    rigid_weights = bm.verts.layers.deform.new()
+    arm_groups = {name: body_obj.vertex_groups.new(name=name).index for name in (
+        'L_UpperArm', 'L_LowerArm', 'L_Hand', 'R_UpperArm', 'R_LowerArm', 'R_Hand')}
+
+    def rigid_segment(created, name):
+        for vertex in created['verts']:
+            vertex[rigid_weights][arm_groups[name]] = 1.0
 
     # ── Torso (elongated box) ──
-    torso_w = 0.30   # Width
+    torso_w = 0.38   # Width aligned with shoulder joints
     torso_d = 0.18   # Depth
     torso_bottom = 0.90
     torso_top = 1.42
@@ -332,28 +342,27 @@ def create_body_mesh(skin_mat, cloth_mat) -> 'bpy.types.Object':
     # ── Arms (left and right) ──
     ARM_LEN_APPROX = 0.30
     for side in [1.0, -1.0]:  # 1.0 = left, -1.0 = right
+        prefix = 'L' if side > 0 else 'R'
         # Upper arm
-        ua_center = (side * 0.33, 0, 1.40)
-        bmesh.ops.create_cone(bm, segments=8,
+        ua_center = (side * 0.37, 0, 1.40)
+        rigid_segment(bmesh.ops.create_cone(bm, segments=8, cap_ends=True,
             radius1=0.04, radius2=0.035, depth=ARM_LEN_APPROX,
             matrix=Matrix.Translation(ua_center) @
-            Matrix.Rotation(math.pi / 2, 4, 'Y'))
+            Matrix.Rotation(math.pi / 2, 4, 'Y')), prefix + '_UpperArm')
 
         # Lower arm
-        la_center = (side * 0.61, 0, 1.40)
-        bmesh.ops.create_cone(bm, segments=8,
+        la_center = (side * 0.66, 0, 1.40)
+        rigid_segment(bmesh.ops.create_cone(bm, segments=8, cap_ends=True,
             radius1=0.035, radius2=0.03, depth=0.28,
             matrix=Matrix.Translation(la_center) @
-            Matrix.Rotation(math.pi / 2, 4, 'Y'))
+            Matrix.Rotation(math.pi / 2, 4, 'Y')), prefix + '_LowerArm')
 
-        # Hand (rounded paddle shape — no individual finger meshes,
-        # finger bones still animate but the visual is a clean mitten)
-        hand_center = (side * 0.83, 0, 1.40)
-        bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6,
+        # Palm only. Separate articulated finger geometry is added below.
+        rigid_segment(bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6,
             radius=0.04,
-            matrix=Matrix.Translation(hand_center) @
-            Matrix.Diagonal((1.8, 1.2, 0.5, 1.0)).to_4x4()
-        )
+            matrix=Matrix.Translation((side * 0.84, 0, 1.40)) @
+            Matrix.Diagonal((1.0, 1.0, 0.4, 1.0)).to_4x4()
+        ), prefix + '_Hand')
 
     # ── Facial features (embedded in the mesh) ────────────────
     # All positioned relative to head center HC.
@@ -622,6 +631,10 @@ def parent_mesh_to_armature(body_obj, arm_obj):
     BLEND_RADIUS = 0.04   # Within this distance of a joint, blend 50/50
 
     for v in mesh.vertices:
+        # Disconnected arm primitives have exact weights authored at creation.
+        # Distance blending here would shrink or split wrists during IK poses.
+        if any(group.weight > 0 for group in v.groups):
+            continue
         vpos = Vector(v.co)
 
         # Compute distance to every bone segment
@@ -716,7 +729,8 @@ def build_character() -> dict:
     print(f"  [3/6] Armature created ({len(arm_obj.data.bones)} bones)")
 
     # Step 4: Create body mesh
-    body_obj = create_body_mesh(skin_mat, cloth_mat)
+    from character.human_avatar import build_human_body
+    body_obj = build_human_body(skin_mat, cloth_mat, arm_obj)
     print("  [4/6] Body mesh created")
 
     # Step 5: Create facial shape keys
@@ -725,6 +739,7 @@ def build_character() -> dict:
 
     # Step 6: Parent mesh to armature and setup constraints
     parent_mesh_to_armature(body_obj, arm_obj)
+    create_articulated_fingers(arm_obj, skin_mat)
     setup_pose_constraints(arm_obj)
     print("  [6/6] Mesh parented to armature with auto weights")
 
@@ -734,6 +749,54 @@ def build_character() -> dict:
         "armature": arm_obj,
         "body": body_obj,
     }
+
+
+def create_articulated_fingers(armature, material):
+    """Rigidly weight visible phalanx capsules to the existing finger bones."""
+    mesh = bpy.data.meshes.new("SignerFingersMesh")
+    obj = bpy.data.objects.new("SignerFingers", mesh)
+    bpy.context.collection.objects.link(obj)
+    bm = bmesh.new()
+    deform = bm.verts.layers.deform.new()
+    nails = bpy.data.materials.new('AvatarNails')
+    nails.use_nodes = True
+    shader = nails.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Base Color'].default_value = (.92, .75, .66, 1)
+    shader.inputs['Roughness'].default_value = .42
+    for bone in armature.data.bones:
+        if not any(f"_{name}_" in bone.name for name in ("Thumb", "Index", "Middle", "Ring", "Pinky")):
+            continue
+        group = obj.vertex_groups.new(name=bone.name)
+        axis = bone.tail_local - bone.head_local
+        matrix = Matrix.Translation((bone.head_local + bone.tail_local) / 2) @ axis.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        segment = int(bone.name.rsplit('_', 1)[1])
+        radius = {1: .0082, 2: .0072, 3: .0062}[segment]
+        created = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=radius, radius2=radius * .9, depth=axis.length, matrix=matrix)
+        for vertex in created['verts']:
+            vertex[deform][group.index] = 1.0
+        for point, cap_radius in [(bone.head_local, radius), (bone.tail_local, radius * .9)]:
+            cap = bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=cap_radius, matrix=Matrix.Translation(point))
+            for vertex in cap['verts']:
+                vertex[deform][group.index] = 1.0
+        if segment == 3:
+            before = set(bm.faces)
+            center = bone.tail_local - axis.normalized() * .007 + Vector((0, 0, -radius * .88))
+            nail = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1,
+                matrix=Matrix.Translation(center) @ Matrix.Diagonal((.008, .0048, .0014, 1)))
+            for vertex in nail['verts']:
+                vertex[deform][group.index] = 1.0
+            for face in set(bm.faces) - before:
+                face.material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(material)
+    mesh.materials.append(nails)
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    obj.parent = armature
+    obj.modifiers.new("Armature", 'ARMATURE').object = armature
+    return obj
 
 
 # ──────────────────────────────────────────────────────────────

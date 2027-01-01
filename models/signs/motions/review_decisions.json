@@ -1,0 +1,90 @@
+{
+ "schema_version": 1,
+ "about": "approve = follows its video. fix or reject = held back from sentences; a built-in sign is used when one exists. Only signer=true counts as review by a fluent ISL signer.",
+ "signs": {
+  "artist": {
+   "decision": "reject",
+   "note": "The clip explains the word in a full sentence. It is not the single sign.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "behind": {
+   "decision": "fix",
+   "note": "The raised thumbs are lost and the hands merge.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "fifty": {
+   "decision": "reject",
+   "note": "The clip is the cricket half-century gesture, not the number.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "fish": {
+   "decision": "fix",
+   "note": "Hands cross at the wrists instead of lying palm on palm.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2026-12-30"
+  },
+  "football": {
+   "decision": "fix",
+   "note": "Hands turn flat instead of holding an upright ball.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "heavy": {
+   "decision": "fix",
+   "note": "One hand flips over while lifting.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "machine": {
+   "decision": "fix",
+   "note": "Arms spread flat instead of curved hands facing each other.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "question": {
+   "decision": "fix",
+   "note": "Arms stretch straight out at the end.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "river": {
+   "decision": "reject",
+   "note": "The clip explains the word in a full sentence. It is not the single sign.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "stay": {
+   "decision": "fix",
+   "note": "Hands twist and the forearms cross.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "toy": {
+   "decision": "fix",
+   "note": "A hand turns too fast to read.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  },
+  "wedding": {
+   "decision": "approve",
+   "note": "Pointing fingers stay clear of each other since auto-v5.",
+   "reviewer": "AI check against the video",
+   "signer": false,
+   "date": "2027-01-01"
+  }
+ }
+}

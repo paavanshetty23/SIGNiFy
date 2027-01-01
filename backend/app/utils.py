@@ -12,6 +12,13 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+def write_json(path: Path, value):
+    """Polling readers always see a complete JSON document."""
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
 def get_storage_dir() -> Path:
     """Get the storage directory from environment or use default."""
     storage_path = Path(os.getenv("STORAGE_DIR", "./data"))
@@ -32,8 +39,7 @@ def save_job_status(job_id: str, status: str, step: str = "", message: str = "")
         "updated_at": datetime.utcnow().isoformat()
     }
     
-    with open(status_file, "w") as f:
-        json.dump(status_data, f, indent=2)
+    write_json(status_file, status_data)
     
     logger.info(f"Job {job_id} status updated: {status} - {step}")
 
@@ -59,8 +65,7 @@ def save_result(job_id: str, result_data: Dict[str, Any]):
     storage_dir = get_storage_dir()
     result_file = storage_dir / f"{job_id}.json"
     
-    with open(result_file, "w") as f:
-        json.dump(result_data, f, indent=2)
+    write_json(result_file, result_data)
     
     logger.info(f"Result saved for job {job_id}")
 

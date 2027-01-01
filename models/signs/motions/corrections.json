@@ -1,0 +1,9 @@
+{
+ "schema_version": 1,
+ "about": "Per-clip fixes applied by tools/convert_signs.py. point_at_camera: aim a straight index finger at the viewer.",
+ "clips": {
+  "you": [
+   "point_at_camera"
+  ]
+ }
+}

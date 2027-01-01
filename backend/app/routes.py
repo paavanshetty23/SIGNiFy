@@ -3,12 +3,13 @@ API routes for Signify backend.
 """
 import logging
 import uuid
+import re
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Literal
 
-from fastapi import APIRouter, UploadFile, File, BackgroundTasks, HTTPException, Form
-from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse
-from pydantic import BaseModel
+from fastapi import APIRouter, UploadFile, File, BackgroundTasks, HTTPException, Form, Request
+from fastapi.responses import JSONResponse, FileResponse, PlainTextResponse, StreamingResponse, Response
+from pydantic import BaseModel, Field
 
 from .worker import VideoWorker
 from .utils import get_storage_dir, get_job_status, get_result
@@ -19,6 +20,99 @@ router = APIRouter()
 
 class YouTubeRequest(BaseModel):
     youtube_url: str
+
+
+class TextPreviewRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+    mode: Literal['grammar', 'vocabulary'] = 'grammar'
+    tone: Literal['auto', 'neutral', 'happy', 'playful', 'sad', 'angry', 'worried', 'surprised'] = 'auto'
+
+
+class TranscriptSegment(BaseModel):
+    start: float
+    end: float
+    text: str = Field(max_length=12000)
+    speaker: str | None = Field(default=None, max_length=120)
+
+
+class TranscriptPlanRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=12000)
+    mode: Literal['grammar', 'vocabulary'] = 'grammar'
+    segments: list[TranscriptSegment] | None = Field(default=None, max_length=400)
+
+
+@router.post('/plan-isl')
+async def plan_isl(body: TranscriptPlanRequest):
+    from .blender_service import BlenderService
+    text = ' '.join(body.text.split())
+    if not text:
+        raise HTTPException(status_code=400, detail='Enter a sentence or isolated sign')
+    try:
+        segments = [segment.model_dump() for segment in body.segments] if body.segments is not None else None
+        return BlenderService().plan_text(text, segments=segments, mode=body.mode)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@router.get("/isl-library")
+async def isl_library():
+    import json
+    from .blender_service import BlenderService
+    return json.loads((BlenderService().model_root / "signs/isl_reference_library.json").read_text(encoding="utf-8"))
+
+
+@router.post("/preview-text")
+async def preview_text(body: TextPreviewRequest, background_tasks: BackgroundTasks):
+    text = " ".join(body.text.split())
+    if not text:
+        raise HTTPException(status_code=400, detail="Enter a sign or short phrase")
+    job_id = str(uuid.uuid4())
+    from .utils import save_job_status
+    save_job_status(job_id, "processing", "rendering_model", "Building reference-based preview")
+    background_tasks.add_task(render_text_preview, job_id, text, body.mode, body.tone)
+    return {"job_id": job_id}
+
+
+async def render_text_preview(job_id: str, text: str, mode='grammar', tone='auto'):
+    """Authoring preview never instantiates or calls a speech service."""
+    import json
+    from .blender_service import BlenderService, GrammarPlanBlocked
+    from .utils import save_result, save_job_status
+    try:
+        path = await BlenderService().render_text_to_glb(job_id, text, segments=[{"start": 0, "end": max(1, len(text.split()) * 3), "text": text}], mode=mode, tone=None if tone == 'auto' else tone)
+        animation = json.loads(path.with_suffix('.metadata.json').read_text(encoding='utf-8'))
+        animation["timing"] = "authored_preview_not_speech_aligned"
+        save_result(job_id, {"job_id": job_id, "text": text, "source_type": "text", "sign_language": "isl", "render_status": "completed", "glb_url": f"/api/preview-glb/{job_id}", "animation": animation})
+        save_job_status(job_id, "done", "completed", "Reference preview ready")
+    except GrammarPlanBlocked as error:
+        save_result(job_id, {'job_id': job_id, 'text': text, 'source_type': 'text', 'sign_language': 'isl',
+                             'render_status': 'plan_only', 'grammar_plan': error.plan})
+        save_job_status(job_id, 'done', 'plan_ready', 'Grammar plan ready; animation needs resources or review')
+    except Exception as error:
+        logger.exception("Text preview %s failed", job_id)
+        save_job_status(job_id, "error", "failed", str(error))
+
+
+async def save_upload(file: UploadFile, job_id: str) -> Path:
+    """Bound memory use and reject empty/oversized demo uploads."""
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in {".mp4", ".webm", ".mov", ".avi", ".mkv", ".mp3", ".wav", ".m4a"}:
+        raise HTTPException(status_code=400, detail="Unsupported media format")
+    path = get_storage_dir() / f"{job_id}_upload{suffix}"
+    size = 0
+    try:
+        with path.open("wb") as output:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > 100 * 1024 * 1024:
+                    raise HTTPException(status_code=413, detail="Demo upload limit is 100 MB")
+                output.write(chunk)
+        if not size:
+            raise HTTPException(status_code=400, detail="The uploaded file is empty")
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    return path
 
 
 @router.post("/process-video")
@@ -45,12 +139,7 @@ async def process_video(
     # Handle file upload
     video_path = None
     if file:
-        video_path = storage_dir / f"{job_id}_upload{Path(file.filename).suffix}"
-        
-        # Save uploaded file
-        with open(video_path, "wb") as f:
-            content = await file.read()
-            f.write(content)
+        video_path = await save_upload(file, job_id)
         
         logger.info(f"Uploaded file saved: {video_path}")
     
@@ -91,10 +180,7 @@ async def process_video_glb(
 
     video_path = None
     if file:
-        video_path = storage_dir / f"{job_id}_upload{Path(file.filename).suffix}"
-        with open(video_path, "wb") as f:
-            content = await file.read()
-            f.write(content)
+        video_path = await save_upload(file, job_id)
         logger.info("Uploaded file saved for GLB job: %s", video_path)
 
     worker = VideoWorker()
@@ -185,6 +271,16 @@ async def preview_glb(job_id: str):
             "Expires": "0",
         },
     )
+
+
+@router.get('/preview-motion/{job_id}')
+async def preview_motion(job_id: str):
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', job_id):
+        raise HTTPException(status_code=400, detail='Invalid job ID')
+    path = get_storage_dir() / f'{job_id}.motion.json'
+    if not path.exists():
+        raise HTTPException(status_code=404, detail='This preview has no motion profile. Build a fresh preview.')
+    return FileResponse(path, media_type='application/json', headers={'Cache-Control': 'no-store'})
     
 
 
@@ -209,7 +305,7 @@ async def download_transcript(job_id: str):
 
 
 @router.get("/preview-video/{job_id}")
-async def preview_video(job_id: str):
+async def preview_video(job_id: str, request: Request):
     """Stream original uploaded video for in-browser preview."""
     storage_dir = get_storage_dir()
     
@@ -244,15 +340,43 @@ async def preview_video(job_id: str):
     }
     media_type = media_type_map.get(ext, "video/mp4")
     
-    return FileResponse(
-        video_file,
-        media_type=media_type,
-        headers={
-            "Cache-Control": "no-cache, no-store, must-revalidate",
-            "Pragma": "no-cache",
-            "Expires": "0",
-        },
-    )
+    return media_response(video_file, request, media_type)
+
+
+def media_response(path: Path, request: Request, media_type: str):
+    """Single HTTP byte ranges enable seeking with older Starlette versions."""
+    size = path.stat().st_size
+    headers = {"Accept-Ranges": "bytes", "Cache-Control": "no-store"}
+    range_header = request.headers.get("range")
+    if not range_header:
+        return FileResponse(path, media_type=media_type, headers=headers)
+    match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_header.strip())
+    if not match or not any(match.groups()) or not size:
+        return Response(status_code=416, headers={**headers, "Content-Range": f"bytes */{size}"})
+    first, last = match.groups()
+    if first:
+        start, end = int(first), min(int(last), size - 1) if last else size - 1
+    else:
+        start, end = max(0, size - int(last)), size - 1
+        if int(last) == 0:
+            start = size
+    if start >= size or start > end:
+        return Response(status_code=416, headers={**headers, "Content-Range": f"bytes */{size}"})
+
+    def chunks():
+        with path.open("rb") as source:
+            source.seek(start)
+            remaining = end - start + 1
+            while remaining:
+                chunk = source.read(min(65536, remaining))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+                yield chunk
+
+    return StreamingResponse(chunks(), status_code=206, media_type=media_type, headers={
+        **headers, "Content-Range": f"bytes {start}-{end}/{size}", "Content-Length": str(end - start + 1),
+    })
 
 
 @router.get("/health")

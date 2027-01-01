@@ -1,0 +1,16 @@
+{
+  "conversation": [
+    {"start": 0.5, "end": 3.2, "speaker": "Asha", "text": "Maya is a woman."},
+    {"start": 4.5, "end": 7.2, "speaker": "Dev", "text": "She drinks water."},
+    {"start": 8.3, "end": 11.0, "speaker": "Asha", "text": "I know that."}
+  ],
+  "explanation": [
+    {"start": 1, "end": 4, "text": "The woman goes home."},
+    {"start": 5, "end": 8, "text": "She eats food."},
+    {"start": 9, "end": 12, "text": "Then she goes home."},
+    {"start": 13, "end": 17, "text": "That helped because she was thirsty."},
+    {"start": 18, "end": 21, "text": "A girl comes home."},
+    {"start": 22, "end": 26, "text": "She is happy."},
+    {"start": 27, "end": 31, "text": "You see a book. That book is good."}
+  ]
+}

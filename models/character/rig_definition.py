@@ -45,7 +45,7 @@ ARM_UPPER_LEN = 0.30
 ARM_LOWER_LEN = 0.28
 HAND_LEN = 0.18
 FINGER_LEN = 0.07
-THUMB_LEN = 0.05
+THUMB_LEN = 0.09  # Includes the opposed metacarpal represented by this three-bone chain.
 
 
 def _mirror_x(pos: Tuple[float, float, float]) -> Tuple[float, float, float]:
@@ -108,7 +108,8 @@ def _finger_chain(
     x_dir = finger_offset_x_dir  # 1.0 for left, -1.0 for right
 
     # Metacarpal base
-    base = _offset(hand_pos, dx=0.02 * x_dir, dy=finger_offset_y, dz=finger_offset_z)
+    base_offset = 0.055 if finger_name == "Thumb" else HAND_LEN * 0.45
+    base = _offset(hand_pos, dx=base_offset * x_dir, dy=finger_offset_y, dz=finger_offset_z)
 
     for i in range(num_segments):
         bone_name = f"{side_prefix}_{finger_name}_{i+1}"
@@ -175,7 +176,7 @@ def build_skeleton_hierarchy() -> List[BoneDef]:
     # Left Thumb (shorter, different orientation)
     thumb_seg = THUMB_LEN / 3.0
     bones.extend(_finger_chain(
-        L_HAND_POS, -0.04, -0.02, x_dir,
+        L_HAND_POS, -0.04, 0, x_dir,
         thumb_seg, 3, "L", "Thumb",
     ))
 
@@ -195,7 +196,7 @@ def build_skeleton_hierarchy() -> List[BoneDef]:
 
     # Right Thumb
     bones.extend(_finger_chain(
-        R_HAND_POS, -0.04, -0.02, x_dir,
+        R_HAND_POS, -0.04, 0, x_dir,
         thumb_seg, 3, "R", "Thumb",
     ))
 

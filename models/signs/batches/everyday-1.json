@@ -1,0 +1,1514 @@
+{
+ "schema_version": 1,
+ "name": "everyday-1",
+ "usage": {
+  "terms_url": "https://islrtc.nic.in/faq/",
+  "question": "Q23",
+  "summary": "Research, teaching and ISL-related technology uses are described subject to acknowledgement and no resale/profiteering. Reference videos are linked, not redistributed in the source repository.",
+  "commercial_clearance": "not_obtained"
+ },
+ "attribution": "Reference videos: Indian Sign Language Research and Training Centre, Department of Empowerment of Persons with Disabilities, Ministry of Social Justice and Empowerment, Government of India. No affiliation or endorsement implied. BRING reference: FDMSE and Department of Computer Science, Ramakrishna Mission Vivekananda Educational and Research Institute (ARGISL).",
+ "entries": [
+  {
+   "id": "islrtc-tea-auto",
+   "word": "tea",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "tea",
+    "video_id": "YQSQml2ePQM",
+    "url": "https://www.youtube.com/watch?v=YQSQml2ePQM",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "8603d6aeb3067fd91b5159e3d32862b95c3c80758b8448dfc5bfd5631ef0b41c"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-milk-auto",
+   "word": "milk",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "milk",
+    "video_id": "guKx7gevhGo",
+    "url": "https://www.youtube.com/watch?v=guKx7gevhGo",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "6958ae6c9ecff8a8e18eed1315d4bcf020a86143da40dd1e9d3b52a0b5ad48ff"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-rice-auto",
+   "word": "rice",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "rice",
+    "video_id": "ds5lPKnltQc",
+    "url": "https://www.youtube.com/watch?v=ds5lPKnltQc",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "a05c7089dcc15e443c85949ad756796195c36523b9f7d576acff0d0173394531"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-bread-auto",
+   "word": "bread",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "bread",
+    "video_id": "MNCeezFR_YI",
+    "url": "https://www.youtube.com/watch?v=MNCeezFR_YI",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "e629521f3b9d3a89c3fbc86f1ae59ae55ecd25896e20f83e6543893a9c430738"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-egg-auto",
+   "word": "egg",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "egg",
+    "video_id": "o_ebrgyrnuk",
+    "url": "https://www.youtube.com/watch?v=o_ebrgyrnuk",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "28e40dbc0c765403d26dbf4278b4bc7dccee3fe82455fed4e8af80a2d5d9d0aa"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-fish-auto",
+   "word": "fish",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "fish sign 1",
+    "video_id": "ZvDppMacAWQ",
+    "url": "https://www.youtube.com/watch?v=ZvDppMacAWQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "de8178b75ff0123be7d17af4d3941615783883fe4935f66011307137dcc320d5"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-sugar-auto",
+   "word": "sugar",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "sugar",
+    "video_id": "knDXwoLESEc",
+    "url": "https://www.youtube.com/watch?v=knDXwoLESEc",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "abcaf802369d9cfebb30a8c3906221b32f146f1cca6f72d1e197d185a34207cb"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-salt-auto",
+   "word": "salt",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "salt",
+    "video_id": "7EWF3Rsjn6Y",
+    "url": "https://www.youtube.com/watch?v=7EWF3Rsjn6Y",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "1a0c2b9df869d0dd9aae2b2cfe7fe6d5d9c19f071161857125ca7f8dbf9dd179"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-plate-auto",
+   "word": "plate",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "plate sign 1",
+    "video_id": "TKVTfYbgQnQ",
+    "url": "https://www.youtube.com/watch?v=TKVTfYbgQnQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "c2e83b6b4a0af2ddaee7496259bd0bfef9ee85a37d259d0b380179327a89ca0f"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-bottle-auto",
+   "word": "bottle",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "bottle",
+    "video_id": "Rc_b4h5nFqo",
+    "url": "https://www.youtube.com/watch?v=Rc_b4h5nFqo",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "da01d12431f8a5e2bcfb42b294be6cf98c1ae29e622f87af37d389db5f4844c2"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-spoon-auto",
+   "word": "spoon",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "spoon (sign 1)",
+    "video_id": "xNjvVLsrfbc",
+    "url": "https://www.youtube.com/watch?v=xNjvVLsrfbc",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "fb234864a1d4236f6aa13bd016858bfff48004a2d50cc53cb46089245e1c43c9"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-table-auto",
+   "word": "table",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "table, desk",
+    "video_id": "YQflbkaOx2g",
+    "url": "https://www.youtube.com/watch?v=YQflbkaOx2g",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "ec8daaf492201d939cca45e19fcea2b999b76eeb79b81d8e221b5626e73a4312"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-chair-auto",
+   "word": "chair",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "chair",
+    "video_id": "4fU0DaBpOMU",
+    "url": "https://www.youtube.com/watch?v=4fU0DaBpOMU",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "6ee874f1a9b0e053f974107202f4332e47d4f8f57f9005db180e9293bf3781e9"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-door-auto",
+   "word": "door",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "door",
+    "video_id": "EXJmDDFi-5g",
+    "url": "https://www.youtube.com/watch?v=EXJmDDFi-5g",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "08161714e6fef506afc7bc859a9c779daaabcab908d7cc5b3107a3368338993f"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-window-auto",
+   "word": "window",
+   "variants_listed": 4,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "window",
+    "video_id": "IGLajxnXGIU",
+    "url": "https://www.youtube.com/watch?v=IGLajxnXGIU",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "0050c047f0962b4dc005af71593f53fc69b03874b69bdcad530f1c76530165be"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-room-auto",
+   "word": "room",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "room",
+    "video_id": "i11LzPy5OPQ",
+    "url": "https://www.youtube.com/watch?v=i11LzPy5OPQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "d2a82f1db4490a777cd0d385367bee76dc8a9db8d06bc532247cd2722669c967"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-kitchen-auto",
+   "word": "kitchen",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "Kitchen",
+    "video_id": "EzA7vpG_mnw",
+    "url": "https://www.youtube.com/watch?v=EzA7vpG_mnw",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "c3f9d8038be1eefa6666107d50eb311ece06d7d1abbd368c650df0efd78993a2"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-bathroom-auto",
+   "word": "bathroom",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "bathroom",
+    "video_id": "5rku2NSGq94",
+    "url": "https://www.youtube.com/watch?v=5rku2NSGq94",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "115d70fdd5188ff2ca59c2f50c2ade1a4fdecadeb3418d2d294b2a747b91cbf2"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-house-auto",
+   "word": "house",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "house, home",
+    "video_id": "U--0FZU2bDg",
+    "url": "https://www.youtube.com/watch?v=U--0FZU2bDg",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "2f48ded29f533d66110d432f01d3d466a5774cd5c704ef38c6f861851996c5da"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-office-auto",
+   "word": "office",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "office",
+    "video_id": "3kNaobravCU",
+    "url": "https://www.youtube.com/watch?v=3kNaobravCU",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "9ee9eb2ed11b1392f172118cc1b278ea7f82e977eb5068d5931f2f931150b6ea"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-shop-auto",
+   "word": "shop",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "shop",
+    "video_id": "iwNBFzTrAjk",
+    "url": "https://www.youtube.com/watch?v=iwNBFzTrAjk",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "f2d99798ef2d98d08d8c56fc550cd17c52ca12ce0be168b04948047f4c026879"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-market-auto",
+   "word": "market",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "market",
+    "video_id": "YW3Kif98Oow",
+    "url": "https://www.youtube.com/watch?v=YW3Kif98Oow",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "8cd1fe1a9a57c4b729e509cfe4c2406b2aa1057d4aa31605cddddfb6ea5b7d53"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-bus-auto",
+   "word": "bus",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "bus (sign 1)",
+    "video_id": "HufgJPpb1kQ",
+    "url": "https://www.youtube.com/watch?v=HufgJPpb1kQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "26de94ac73aa0877659b01fa2188f43865627de478930911a62313fd5a4328b1"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-train-auto",
+   "word": "train",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "train (sign 1)",
+    "video_id": "X6ZfXYmVdZY",
+    "url": "https://www.youtube.com/watch?v=X6ZfXYmVdZY",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "9ddef2b215281506dd413ae1396224057a6e860b8c8a3a0384b1445914153259"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-car-auto",
+   "word": "car",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "car",
+    "video_id": "SUGgjeP54CQ",
+    "url": "https://www.youtube.com/watch?v=SUGgjeP54CQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "2b73343a26f83bf6e2912f710209bb752453a483fe4ec4f75d330b5c35fbb087"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-road-auto",
+   "word": "road",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "road",
+    "video_id": "ebmhe4dOwOw",
+    "url": "https://www.youtube.com/watch?v=ebmhe4dOwOw",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "c125a6837431f89007d5f080cd5c53047a3b3a6174fcd4d4a6fd303981d005b1"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-airport-auto",
+   "word": "airport",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "airport",
+    "video_id": "zbxW8XnyziA",
+    "url": "https://www.youtube.com/watch?v=zbxW8XnyziA",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "8342c3928941888cbb9223ec8c0a950180c8eb640ed4291938b88275ef71fb67"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-station-auto",
+   "word": "station",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "Station",
+    "video_id": "kV72VpKt6Is",
+    "url": "https://www.youtube.com/watch?v=kV72VpKt6Is",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "7d631a102c895711aceddeeb581e92d39ce1c3034e846e450c5c770c09764c95"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-ticket-auto",
+   "word": "ticket",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "ticket",
+    "video_id": "rmgyo8yyqfo",
+    "url": "https://www.youtube.com/watch?v=rmgyo8yyqfo",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "0ff31df98e73d58d27c35af9a284d9ba8d8573118b49cd81e1a41c1f574e3ddd"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-phone-auto",
+   "word": "phone",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "phone",
+    "video_id": "1IVmX0dfoUY",
+    "url": "https://www.youtube.com/watch?v=1IVmX0dfoUY",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "4fb4aac04f7ce0ed3284e18f455834885846d8bbda72681b17c8c77fd3d72e77"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-mobile-auto",
+   "word": "mobile",
+   "variants_listed": 4,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "cell, mobile (touchscreen)",
+    "video_id": "TkZ8qS_TIXk",
+    "url": "https://www.youtube.com/watch?v=TkZ8qS_TIXk",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "ce3f9d222b452d15ba2503a452ddf9e9a960f325fd6da86b5b839a89f73de07b"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-television-auto",
+   "word": "television",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "television",
+    "video_id": "J0Jx4BIuGn0",
+    "url": "https://www.youtube.com/watch?v=J0Jx4BIuGn0",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "3b63f9b9af3d1cc134b10f457269958b37bc9fd162b889fb1be37ac54404d29a"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-clock-auto",
+   "word": "clock",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "clock (sign 1)",
+    "video_id": "Qhvb075HF_Y",
+    "url": "https://www.youtube.com/watch?v=Qhvb075HF_Y",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "cd9dc6fdc1cf04fb8eb8d9fa9704711ae52a1e9657b1cc0a90795c9781be3647"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-bank-auto",
+   "word": "bank",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "bank (sign 1)",
+    "video_id": "JTTju6PK-KQ",
+    "url": "https://www.youtube.com/watch?v=JTTju6PK-KQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "1565ce2509632c95fefe2aee7457be0369028bf571a6ebd963c4da67a36fa27f"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-job-auto",
+   "word": "job",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "job sign 1",
+    "video_id": "HxXeCum9-NI",
+    "url": "https://www.youtube.com/watch?v=HxXeCum9-NI",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "e0aaf7a42df3005cab5bee74fb2245c7fdd8894dcc806b248d760f3af79c3178"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-work-auto",
+   "word": "work",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "work sign 1",
+    "video_id": "huwLYnZ6dMA",
+    "url": "https://www.youtube.com/watch?v=huwLYnZ6dMA",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "d6e79863948732924749a1aae5294e8b15232e81fabe9cfa3875683d93bb821b"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-student-auto",
+   "word": "student",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "student",
+    "video_id": "EfEk1WUTZbw",
+    "url": "https://www.youtube.com/watch?v=EfEk1WUTZbw",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "5ce6b330af40797d07dd7a97332e9cf99f0848b7b4def0bc6d9eeb084a9388e9"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-class-auto",
+   "word": "class",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "class",
+    "video_id": "EzQtrT0vjK8",
+    "url": "https://www.youtube.com/watch?v=EzQtrT0vjK8",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "329e550312a7018abfe60831ac187cf2c9af5d1fe52bfa67a6f9c9ba8e6a4fb5"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-college-auto",
+   "word": "college",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "college",
+    "video_id": "CNnZQINfB8E",
+    "url": "https://www.youtube.com/watch?v=CNnZQINfB8E",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "7739514aa1722ca16c827003a23883a8e7bca5695ea78dec607a1023990b2723"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-exam-auto",
+   "word": "exam",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "exam",
+    "video_id": "BUv48pwD90o",
+    "url": "https://www.youtube.com/watch?v=BUv48pwD90o",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "d0852485cf5e8353f95d3839734bc46603007b599931e2669d959be627d784e4"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-pen-auto",
+   "word": "pen",
+   "variants_listed": 5,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "pen sign 1",
+    "video_id": "bFX5HfWddvU",
+    "url": "https://www.youtube.com/watch?v=bFX5HfWddvU",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "c411ffd641225778b9de78273ebd0efd7c75eef14150f906b220fe9856908d1b"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-pencil-auto",
+   "word": "pencil",
+   "variants_listed": 7,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "pencil (sign 1)",
+    "video_id": "b8uuqEIu8Ag",
+    "url": "https://www.youtube.com/watch?v=b8uuqEIu8Ag",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "8a0876aa4c8e71fcfaa987997a449160f24851897e46e2e652c09bf893deca95"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-paper-auto",
+   "word": "paper",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "paper",
+    "video_id": "KGd-YJ5cDTM",
+    "url": "https://www.youtube.com/watch?v=KGd-YJ5cDTM",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "80d92f60188cb69f7485578f0ee826824d02d6551b296048a1f2cb08b7d49492"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-bag-auto",
+   "word": "bag",
+   "variants_listed": 4,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "bag",
+    "video_id": "d0pqR2XygBI",
+    "url": "https://www.youtube.com/watch?v=d0pqR2XygBI",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "d31820afc8d7d910e68a911d8992743aa26afac6de1adcc5a18f7a86039526b0"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-shirt-auto",
+   "word": "shirt",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "shirt",
+    "video_id": "f3PZuOrAeqM",
+    "url": "https://www.youtube.com/watch?v=f3PZuOrAeqM",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "3847f8f577a54601d0180219d6207dbcde7571bc6e6ba0ddc26cbf7cf51db3a6"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-shoes-auto",
+   "word": "shoes",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "shoes",
+    "video_id": "yD9wwZmkJlw",
+    "url": "https://www.youtube.com/watch?v=yD9wwZmkJlw",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "b2ffe0bee0067b518b887ec58ec71d159a6a68791b69437d60264eb0789316cf"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-son-auto",
+   "word": "son",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "son",
+    "video_id": "LiMHHFhjutc",
+    "url": "https://www.youtube.com/watch?v=LiMHHFhjutc",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "c3b702387081c58e72adf4e74ed9440cb53893d0639883b4147f552db4564b91"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-wife-auto",
+   "word": "wife",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "wife",
+    "video_id": "podfgBVY9ak",
+    "url": "https://www.youtube.com/watch?v=podfgBVY9ak",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "93267130067a8e2c280f5656f4725a8e3a75eea6c766768034c30c1dca01037b"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-uncle-auto",
+   "word": "uncle",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "uncle",
+    "video_id": "-7IkPH6iIQA",
+    "url": "https://www.youtube.com/watch?v=-7IkPH6iIQA",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "eb1b82f15c15dd77e316070fa3cb49ca9b2bc50503491e82cb7841b8d99cad79"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-aunt-auto",
+   "word": "aunt",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "aunt",
+    "video_id": "4bEmX9n5WqQ",
+    "url": "https://www.youtube.com/watch?v=4bEmX9n5WqQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "09f33f72b8746c4241b6ce984f276744c0d9091008a30002e8c15bbd6b7b1cbb"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-grandfather-auto",
+   "word": "grandfather",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "grandfather",
+    "video_id": "z3C2pnumALw",
+    "url": "https://www.youtube.com/watch?v=z3C2pnumALw",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "1df4f2a59c482c67acbbf4f10c525b3eb2e53dc7d65d3a15b4e3b5b8b254f0b6"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-grandmother-auto",
+   "word": "grandmother",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "grandmother",
+    "video_id": "1sZ4BSOC8nc",
+    "url": "https://www.youtube.com/watch?v=1sZ4BSOC8nc",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "5b92aa36221a3b646069b33bc5c31f7cf3fcfa94c439f0aeac835dfe1bc4558e"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-people-auto",
+   "word": "people",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "people",
+    "video_id": "n7sdyYH_Vss",
+    "url": "https://www.youtube.com/watch?v=n7sdyYH_Vss",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "698825ed20611400419eec28cf4498e801a1841bb326099292f7b44613c63c44"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-police-auto",
+   "word": "police",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "police",
+    "video_id": "NmPpZgrECW0",
+    "url": "https://www.youtube.com/watch?v=NmPpZgrECW0",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "250a1690ec1021ca8e7955041e15ddee2cf4f8ab32f5551b5f9c269b6646f810"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-driver-auto",
+   "word": "driver",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "driver sign 1",
+    "video_id": "wIEYdZjvXJo",
+    "url": "https://www.youtube.com/watch?v=wIEYdZjvXJo",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "dd8ae1b2349fd6df43e2f0e9ecfb9a75defb8b8ddf0a6ea47208a1fedb7d87ff"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-farmer-auto",
+   "word": "farmer",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "farmer",
+    "video_id": "n6E2BSLUAb4",
+    "url": "https://www.youtube.com/watch?v=n6E2BSLUAb4",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "8c16568075810b64454e928a9844ec4ac06a06600f161639f90eab3e6f8036bd"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-cook-auto",
+   "word": "cook",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "cook",
+    "video_id": "Csudbq04CV0",
+    "url": "https://www.youtube.com/watch?v=Csudbq04CV0",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "7a3d132e76efe2ab07344dc8656d74d48dd5cb468ca5feb6d5275ec125e5f3d0"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-pain-auto",
+   "word": "pain",
+   "variants_listed": 4,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "pain (sign 1)",
+    "video_id": "BaXoF_r5D4w",
+    "url": "https://www.youtube.com/watch?v=BaXoF_r5D4w",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "b0dc5389cc6041758a9ecc430fed5d72ed358729d800110b3fcac62b4df40ed9"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-fever-auto",
+   "word": "fever",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "Fever",
+    "video_id": "xQIXN-eQZ7I",
+    "url": "https://www.youtube.com/watch?v=xQIXN-eQZ7I",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "4b526d151412da051789ca776ec957d403fc86bea40206eb34678f28bc133d77"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-cough-auto",
+   "word": "cough",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "Cough",
+    "video_id": "w163zAc0RYM",
+    "url": "https://www.youtube.com/watch?v=w163zAc0RYM",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "a869e548b790970f57953d01cbc2cce083a1f53dbd6afc8332a4a69c6136b2ad"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-tired-auto",
+   "word": "tired",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "tired, exhausted, fatigued",
+    "video_id": "r9DiSHym81k",
+    "url": "https://www.youtube.com/watch?v=r9DiSHym81k",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "4605090085458d369c788ed3e4dafa71089230acb1c903482b7a885be1358e38"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-sick-auto",
+   "word": "sick",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "sick (sign 1)",
+    "video_id": "z_WykkCqulk",
+    "url": "https://www.youtube.com/watch?v=z_WykkCqulk",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "aa661af2ace41046613f25717cd3b0395c0a0a7371ca8890ba74d7d236f9c535"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-strong-auto",
+   "word": "strong",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "brave, bold, courageous, strong",
+    "video_id": "6nKQbhX9QHo",
+    "url": "https://www.youtube.com/watch?v=6nKQbhX9QHo",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "8a4ae8f6a3d4fa7db714c591d445cd447908ae26e4a87fc274d1552213bf1151"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-beautiful-auto",
+   "word": "beautiful",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "beautiful (sign 1)",
+    "video_id": "QJDOHjM9eb8",
+    "url": "https://www.youtube.com/watch?v=QJDOHjM9eb8",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "bb467355c00e87cd935b5df42bcacb849240b74d886a49821933cc77ce3c97bf"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-big-auto",
+   "word": "big",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "big",
+    "video_id": "BFYTOi2N1w8",
+    "url": "https://www.youtube.com/watch?v=BFYTOi2N1w8",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "4e0acefe18e4cc0318d12717379690ca2d3d32e4eead70dd9b91d63c592393e9"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-new-auto",
+   "word": "new",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "new",
+    "video_id": "_QzAxW9t99Y",
+    "url": "https://www.youtube.com/watch?v=_QzAxW9t99Y",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "3ac20435e495c7b9555e6ddd843c30d7458b2638a1e0ab16e023daa133c590e6"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-old-auto",
+   "word": "old",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "old (things, time)",
+    "video_id": "g8--b-O60kM",
+    "url": "https://www.youtube.com/watch?v=g8--b-O60kM",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "344ccbc8f5311e0add382e61e3409b74fea87e4792a3b18240e2ccc8beab529d"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-hot-auto",
+   "word": "hot",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "hot",
+    "video_id": "OcSgDKInrg8",
+    "url": "https://www.youtube.com/watch?v=OcSgDKInrg8",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "95fc863a4a4e5d158a2cfcbbaf16dcf330c8a8ca51f760eaffd578a920db4466"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-cold-auto",
+   "word": "cold",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "cold",
+    "video_id": "EdGBkBi0xQ4",
+    "url": "https://www.youtube.com/watch?v=EdGBkBi0xQ4",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "7d50f8c7cfdf808fc780a5fd2a677dbaa83cf800e1f37a6f5de46943c0851d19"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-clean-auto",
+   "word": "clean",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "clean, tidy",
+    "video_id": "WiOoeG7LL6I",
+    "url": "https://www.youtube.com/watch?v=WiOoeG7LL6I",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "cd01bd0bfd2acb86f1a624b3aae53c012a22b4dfd6f41b80f56166e805d24651"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-easy-auto",
+   "word": "easy",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "easy",
+    "video_id": "QEKQr_KeKe4",
+    "url": "https://www.youtube.com/watch?v=QEKQr_KeKe4",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "06ebad1133e774d751926154e71d05b899371cdea82687a9f4db8147ec5b90ae"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-difficult-auto",
+   "word": "difficult",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "hard, difficult",
+    "video_id": "39tZrKjvdQM",
+    "url": "https://www.youtube.com/watch?v=39tZrKjvdQM",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "0c04e95761c071fa3aa3f79b8a8422fa0765b4d849c17984ee5c8970d70d3a4f"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-fast-auto",
+   "word": "fast",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "fast sign 1",
+    "video_id": "MYy6xl7axI0",
+    "url": "https://www.youtube.com/watch?v=MYy6xl7axI0",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "e8e750d985a4a5d9ee8319e264d84489112cec81db55b886e6f3298975dc7b39"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-slow-auto",
+   "word": "slow",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "slow",
+    "video_id": "_sL5FydI-Is",
+    "url": "https://www.youtube.com/watch?v=_sL5FydI-Is",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "0adf8c803ae1679b3c8b1e7387aa85fa13b648c0ab579778cb16114da6a33dbe"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-open-auto",
+   "word": "open",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "open sign 1",
+    "video_id": "C65MI7t4gjU",
+    "url": "https://www.youtube.com/watch?v=C65MI7t4gjU",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "94d0c139ed2dc50ce749e8416088064db00b421a0d6a8bccfb616c6d8ce50c72"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-close-auto",
+   "word": "close",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "close",
+    "video_id": "WEnejEf0veY",
+    "url": "https://www.youtube.com/watch?v=WEnejEf0veY",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "f7a0e5c660b8ef6c0ac29b089182af80b3ddef23da78b29753c79b00ff63760b"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-sell-auto",
+   "word": "sell",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "sell",
+    "video_id": "w8RSWGCRPDg",
+    "url": "https://www.youtube.com/watch?v=w8RSWGCRPDg",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "2c01e5f8fd07a5008f6d602f87e70889a8214402a3e80441397b0db08fd35c82"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-pay-auto",
+   "word": "pay",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "pay",
+    "video_id": "FfuRz0AuxMs",
+    "url": "https://www.youtube.com/watch?v=FfuRz0AuxMs",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "028298c75aca0f543036cf1ac4c87832b698f3a580f44a8a8cdc3f07da8a1d9c"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-walk-auto",
+   "word": "walk",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "walk",
+    "video_id": "Q1FtAjA_raE",
+    "url": "https://www.youtube.com/watch?v=Q1FtAjA_raE",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "50a4e41749c740c83a4690a128e19a3d62d3b81f792c7a1885e07abaf5c2f9b3"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-run-auto",
+   "word": "run",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "run",
+    "video_id": "UWzrvtCcWDA",
+    "url": "https://www.youtube.com/watch?v=UWzrvtCcWDA",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "ab1f79b153efb18599f2fc9789e98c6ccdf7921b062234cb686759a7542d44a3"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-sit-auto",
+   "word": "sit",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "sit sign 1",
+    "video_id": "35i0qoRJLEg",
+    "url": "https://www.youtube.com/watch?v=35i0qoRJLEg",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "ae6dec1b9817c42e30ec84287cc8682fa561725ffdd200c9fd19a850a195fd1a"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-write-auto",
+   "word": "write",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "write",
+    "video_id": "UFePdoNR_KM",
+    "url": "https://www.youtube.com/watch?v=UFePdoNR_KM",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "d2107f87797020527a0efa9f1681097e7bdc2dc0e7704c73bfc146ff90e3d701"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-learn-auto",
+   "word": "learn",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "learn (sign 1)",
+    "video_id": "MAZVS8doD6E",
+    "url": "https://www.youtube.com/watch?v=MAZVS8doD6E",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "8e1e9cdecec995ff74de992d938a8cfad1df12f83287a6d14323192635b017c0"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-teach-auto",
+   "word": "teach",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "teach",
+    "video_id": "Brqv7-rpdTQ",
+    "url": "https://www.youtube.com/watch?v=Brqv7-rpdTQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "4804e329e68a05985dfa8d4259ed2973f4916137f2a805a4295d216cb059385e"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-speak-auto",
+   "word": "speak",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "speak, speech (sign 1)",
+    "video_id": "gNuAOCWJkZc",
+    "url": "https://www.youtube.com/watch?v=gNuAOCWJkZc",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "f185a934df8ac974601332fe63f73803766adfdd1e45e11a0075c0fafc5be611"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-listen-auto",
+   "word": "listen",
+   "variants_listed": 4,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "listen (visual)",
+    "video_id": "Tfxp43vVHpY",
+    "url": "https://www.youtube.com/watch?v=Tfxp43vVHpY",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "5d10002d669e663112853d171a090bb6127375b9c10ec44d22dc558d00fc2629"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-ask-auto",
+   "word": "ask",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "ask, question",
+    "video_id": "Owp1cwVnCok",
+    "url": "https://www.youtube.com/watch?v=Owp1cwVnCok",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "1c1c23bde6c4a2a56c3d00034d1f9bee84801aa0b0cbdd10c41f0e63a2954716"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-answer-auto",
+   "word": "answer",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "answer",
+    "video_id": "BMzjPIvzVfU",
+    "url": "https://www.youtube.com/watch?v=BMzjPIvzVfU",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "e5192f74351a80c9fde3ed1bd6f408c944cc2b61b2e41b1780738c06fba6a5ef"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-think-auto",
+   "word": "think",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "think",
+    "video_id": "r99WfHTRr2A",
+    "url": "https://www.youtube.com/watch?v=r99WfHTRr2A",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "a52168f26e1a072fed5298908a70767e10172c8c913ad5c6d70696d82a8f801a"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-remember-auto",
+   "word": "remember",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "remember",
+    "video_id": "Q25uAMfX5Fc",
+    "url": "https://www.youtube.com/watch?v=Q25uAMfX5Fc",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "357e173647c965594f83b12f69f8c43cfbb551b28c356f0ef1b1522d8b62ec95"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-forget-auto",
+   "word": "forget",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "Forget",
+    "video_id": "DpoUiyIlk2k",
+    "url": "https://www.youtube.com/watch?v=DpoUiyIlk2k",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "9275b57a523e7ef41883f91ca662335972cc01e81b65c8932e6b7b7ec9b6ef1d"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-call-auto",
+   "word": "call",
+   "variants_listed": 5,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "call (phone)",
+    "video_id": "GiOVSFEP2UQ",
+    "url": "https://www.youtube.com/watch?v=GiOVSFEP2UQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "007ceeeb44cf2e54fc5d6093ca12073cca546cc3e108a4ec18142ba4fbf14848"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-wash-auto",
+   "word": "wash",
+   "variants_listed": 6,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "wash (face)",
+    "video_id": "OkC4seOp-00",
+    "url": "https://www.youtube.com/watch?v=OkC4seOp-00",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "526bf35cdfa74e000f8623c04cde58bccd986f71fb330a945d1cbf26552ed1e6"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-wear-auto",
+   "word": "wear",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "wear",
+    "video_id": "qoU45G2WmsE",
+    "url": "https://www.youtube.com/watch?v=qoU45G2WmsE",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "ba8dbe3cc0e7fe19fb69467a45d235be0b01e4fc383086f8ac6ccbb68264cdbc"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-cut-auto",
+   "word": "cut",
+   "variants_listed": 3,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "cut",
+    "video_id": "FDpm4DIIUqI",
+    "url": "https://www.youtube.com/watch?v=FDpm4DIIUqI",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "854ca7baaac18de74030a752ed973e033250010d0a7424f292e74cad0153897a"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-travel-auto",
+   "word": "travel",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "travel",
+    "video_id": "4-d6EGJjZNk",
+    "url": "https://www.youtube.com/watch?v=4-d6EGJjZNk",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "c994a60aaf52ea72e0eaa7554f283ce971ebe1d03ca8e7b0c13f3391a0406d93"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-win-auto",
+   "word": "win",
+   "variants_listed": 2,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "win",
+    "video_id": "_xLBWshEUeI",
+    "url": "https://www.youtube.com/watch?v=_xLBWshEUeI",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "955871ba82310a8c3ad95f56f0224b5ffb98a0d0f21db9a6576bb87ee4150d16"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-lose-auto",
+   "word": "lose",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "lose",
+    "video_id": "0xVWH6F3Fz0",
+    "url": "https://www.youtube.com/watch?v=0xVWH6F3Fz0",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "20ea0db53640299c4894518794dca467d75c190747a09b00db08875f8b32f3f0"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-laugh-auto",
+   "word": "laugh",
+   "variants_listed": 1,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "laugh",
+    "video_id": "XDj2H5_amTQ",
+    "url": "https://www.youtube.com/watch?v=XDj2H5_amTQ",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "2c8cfa3467ed3e6dc5922ecceaad19d82a6145835cd8d3e4147100547c602042"
+   },
+   "signer_review": "pending"
+  },
+  {
+   "id": "islrtc-cry-auto",
+   "word": "cry",
+   "variants_listed": 4,
+   "reference": {
+    "publisher": "Indian Sign Language Research and Training Centre",
+    "publisher_url": "https://www.youtube.com/@ISLRTC",
+    "title": "cry, weep (sign 1)",
+    "video_id": "GbtiOZAXNV0",
+    "url": "https://www.youtube.com/watch?v=GbtiOZAXNV0",
+    "metadata_checked_on": "2026-12-30",
+    "local_research_sha256": "7cf3fbc6b7a0f7d21600249cc97bf62a2bd52a108661e969d92a932fb58ed586"
+   },
+   "signer_review": "pending"
+  }
+ ],
+ "failures": []
+}

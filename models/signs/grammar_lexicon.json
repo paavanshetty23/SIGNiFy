@@ -1,0 +1,1394 @@
+{
+ "schema_version": 1,
+ "review_status": "unreviewed",
+ "about": "Grammar roles for converted signs. object: yes = needs one, no = never takes one here, optional = either. held_back words work alone but not in sentences.",
+ "words": {
+  "accept": {
+   "pos": "verb",
+   "third": "accepts",
+   "progressive": "accepting",
+   "past": "accepted",
+   "object": "yes"
+  },
+  "accident": {
+   "pos": "noun"
+  },
+  "actor": {
+   "pos": "noun"
+  },
+  "address": {
+   "pos": "noun"
+  },
+  "aeroplane": {
+   "pos": "noun"
+  },
+  "age": {
+   "pos": "noun"
+  },
+  "airport": {
+   "pos": "noun",
+   "place": true
+  },
+  "alive": {
+   "pos": "adjective"
+  },
+  "alone": {
+   "pos": "adjective"
+  },
+  "answer": {
+   "pos": "verb",
+   "third": "answers",
+   "progressive": "answering",
+   "past": "answered",
+   "object": "no",
+   "note": "Answering someone needs a reviewed direction between the people."
+  },
+  "army": {
+   "pos": "noun"
+  },
+  "ask": {
+   "pos": "verb",
+   "third": "asks",
+   "progressive": "asking",
+   "past": "asked",
+   "object": "no",
+   "note": "Asking someone needs a reviewed direction between the people."
+  },
+  "aunt": {
+   "pos": "noun"
+  },
+  "bag": {
+   "pos": "noun"
+  },
+  "ball": {
+   "pos": "noun"
+  },
+  "bank": {
+   "pos": "noun",
+   "place": true
+  },
+  "bathroom": {
+   "pos": "noun",
+   "place": true
+  },
+  "beautiful": {
+   "pos": "adjective"
+  },
+  "big": {
+   "pos": "adjective"
+  },
+  "bill": {
+   "pos": "noun"
+  },
+  "birthday": {
+   "pos": "noun"
+  },
+  "blanket": {
+   "pos": "noun"
+  },
+  "blood": {
+   "pos": "noun"
+  },
+  "body": {
+   "pos": "noun"
+  },
+  "bone": {
+   "pos": "noun"
+  },
+  "bored": {
+   "pos": "adjective"
+  },
+  "borrow": {
+   "pos": "verb",
+   "third": "borrows",
+   "progressive": "borrowing",
+   "past": "borrowed",
+   "object": "yes"
+  },
+  "boss": {
+   "pos": "noun"
+  },
+  "bottle": {
+   "pos": "noun"
+  },
+  "box": {
+   "pos": "noun"
+  },
+  "bread": {
+   "pos": "noun"
+  },
+  "breakfast": {
+   "pos": "noun"
+  },
+  "bright": {
+   "pos": "adjective"
+  },
+  "bus": {
+   "pos": "noun"
+  },
+  "busy": {
+   "pos": "adjective"
+  },
+  "butter": {
+   "pos": "noun"
+  },
+  "butterfly": {
+   "pos": "noun"
+  },
+  "calculator": {
+   "pos": "noun"
+  },
+  "call": {
+   "pos": "verb",
+   "third": "calls",
+   "progressive": "calling",
+   "past": "called",
+   "object": "no",
+   "note": "The clip means calling by phone; calling someone needs a reviewed direction."
+  },
+  "calm": {
+   "pos": "adjective"
+  },
+  "camera": {
+   "pos": "noun"
+  },
+  "cap": {
+   "pos": "noun"
+  },
+  "car": {
+   "pos": "noun"
+  },
+  "careful": {
+   "pos": "adjective"
+  },
+  "careless": {
+   "pos": "adjective"
+  },
+  "carrot": {
+   "pos": "noun"
+  },
+  "celebrate": {
+   "pos": "verb",
+   "third": "celebrates",
+   "progressive": "celebrating",
+   "past": "celebrated",
+   "object": "yes"
+  },
+  "certificate": {
+   "pos": "noun"
+  },
+  "chair": {
+   "pos": "noun"
+  },
+  "change": {
+   "pos": "verb",
+   "third": "changes",
+   "progressive": "changing",
+   "past": "changed",
+   "object": "yes"
+  },
+  "chapati": {
+   "pos": "noun"
+  },
+  "chicken": {
+   "pos": "noun"
+  },
+  "chocolate": {
+   "pos": "noun"
+  },
+  "choose": {
+   "pos": "verb",
+   "third": "chooses",
+   "progressive": "choosing",
+   "past": "chose",
+   "object": "yes"
+  },
+  "circle": {
+   "pos": "noun"
+  },
+  "city": {
+   "pos": "noun",
+   "place": true
+  },
+  "class": {
+   "pos": "noun"
+  },
+  "clean": {
+   "pos": "adjective"
+  },
+  "clever": {
+   "pos": "adjective"
+  },
+  "clock": {
+   "pos": "noun"
+  },
+  "close": {
+   "pos": "verb",
+   "third": "closes",
+   "progressive": "closing",
+   "past": "closed",
+   "object": "yes"
+  },
+  "cloud": {
+   "pos": "noun"
+  },
+  "coffee": {
+   "pos": "noun"
+  },
+  "cold": {
+   "pos": "adjective"
+  },
+  "college": {
+   "pos": "noun",
+   "place": true
+  },
+  "company": {
+   "pos": "noun",
+   "place": true
+  },
+  "complain": {
+   "pos": "verb",
+   "third": "complains",
+   "progressive": "complaining",
+   "past": "complained",
+   "object": "no"
+  },
+  "confused": {
+   "pos": "adjective"
+  },
+  "cook": {
+   "pos": "verb",
+   "third": "cooks",
+   "progressive": "cooking",
+   "past": "cooked",
+   "object": "optional"
+  },
+  "correct": {
+   "pos": "adjective"
+  },
+  "count": {
+   "pos": "verb",
+   "third": "counts",
+   "progressive": "counting",
+   "past": "counted",
+   "object": "yes"
+  },
+  "court": {
+   "pos": "noun",
+   "place": true
+  },
+  "cricket": {
+   "pos": "noun"
+  },
+  "cry": {
+   "pos": "verb",
+   "third": "cries",
+   "progressive": "crying",
+   "past": "cried",
+   "object": "no"
+  },
+  "cup": {
+   "pos": "noun"
+  },
+  "cut": {
+   "pos": "verb",
+   "third": "cuts",
+   "progressive": "cutting",
+   "past": "cut",
+   "object": "yes"
+  },
+  "dance": {
+   "pos": "verb",
+   "third": "dances",
+   "progressive": "dancing",
+   "past": "danced",
+   "object": "no"
+  },
+  "danger": {
+   "pos": "noun"
+  },
+  "dark": {
+   "pos": "adjective"
+  },
+  "daughter": {
+   "pos": "noun"
+  },
+  "day": {
+   "pos": "noun"
+  },
+  "deaf": {
+   "pos": "adjective"
+  },
+  "delicious": {
+   "pos": "adjective"
+  },
+  "difficult": {
+   "pos": "adjective"
+  },
+  "dinner": {
+   "pos": "noun"
+  },
+  "disagree": {
+   "pos": "verb",
+   "third": "disagrees",
+   "progressive": "disagreeing",
+   "past": "disagreed",
+   "object": "no"
+  },
+  "discuss": {
+   "pos": "verb",
+   "third": "discusses",
+   "progressive": "discussing",
+   "past": "discussed",
+   "object": "yes"
+  },
+  "disease": {
+   "pos": "noun"
+  },
+  "door": {
+   "pos": "noun"
+  },
+  "draw": {
+   "pos": "verb",
+   "third": "draws",
+   "progressive": "drawing",
+   "past": "drew",
+   "object": "optional"
+  },
+  "dream": {
+   "pos": "verb",
+   "third": "dreams",
+   "progressive": "dreaming",
+   "past": "dreamed",
+   "object": "no"
+  },
+  "drive": {
+   "pos": "verb",
+   "third": "drives",
+   "progressive": "driving",
+   "past": "drove",
+   "object": "optional"
+  },
+  "driver": {
+   "pos": "noun"
+  },
+  "dry": {
+   "pos": "adjective"
+  },
+  "dustbin": {
+   "pos": "noun"
+  },
+  "ear": {
+   "pos": "noun"
+  },
+  "easy": {
+   "pos": "adjective"
+  },
+  "education": {
+   "pos": "noun"
+  },
+  "egg": {
+   "pos": "noun"
+  },
+  "election": {
+   "pos": "noun"
+  },
+  "elephant": {
+   "pos": "noun"
+  },
+  "email": {
+   "pos": "noun"
+  },
+  "engineer": {
+   "pos": "noun"
+  },
+  "english": {
+   "pos": "noun"
+  },
+  "eraser": {
+   "pos": "noun"
+  },
+  "exam": {
+   "pos": "noun"
+  },
+  "excited": {
+   "pos": "adjective"
+  },
+  "expensive": {
+   "pos": "adjective"
+  },
+  "explain": {
+   "pos": "verb",
+   "third": "explains",
+   "progressive": "explaining",
+   "past": "explained",
+   "object": "yes"
+  },
+  "eye": {
+   "pos": "noun"
+  },
+  "famous": {
+   "pos": "adjective"
+  },
+  "fan": {
+   "pos": "noun"
+  },
+  "far": {
+   "pos": "adjective"
+  },
+  "farm": {
+   "pos": "noun",
+   "place": true
+  },
+  "farmer": {
+   "pos": "noun"
+  },
+  "fast": {
+   "pos": "adjective"
+  },
+  "fat": {
+   "pos": "adjective"
+  },
+  "festival": {
+   "pos": "noun"
+  },
+  "fever": {
+   "pos": "noun"
+  },
+  "find": {
+   "pos": "verb",
+   "third": "finds",
+   "progressive": "finding",
+   "past": "found",
+   "object": "yes"
+  },
+  "fish": {
+   "pos": "noun"
+  },
+  "floor": {
+   "pos": "noun"
+  },
+  "forest": {
+   "pos": "noun",
+   "place": true
+  },
+  "forget": {
+   "pos": "verb",
+   "third": "forgets",
+   "progressive": "forgetting",
+   "past": "forgot",
+   "object": "optional"
+  },
+  "full": {
+   "pos": "adjective"
+  },
+  "future": {
+   "pos": "noun"
+  },
+  "game": {
+   "pos": "noun"
+  },
+  "garden": {
+   "pos": "noun",
+   "place": true
+  },
+  "gift": {
+   "pos": "noun"
+  },
+  "glass": {
+   "pos": "noun"
+  },
+  "god": {
+   "pos": "noun"
+  },
+  "government": {
+   "pos": "noun"
+  },
+  "grandfather": {
+   "pos": "noun"
+  },
+  "grandmother": {
+   "pos": "noun"
+  },
+  "group": {
+   "pos": "noun"
+  },
+  "hair": {
+   "pos": "noun"
+  },
+  "head": {
+   "pos": "noun"
+  },
+  "headache": {
+   "pos": "noun"
+  },
+  "health": {
+   "pos": "noun"
+  },
+  "heart": {
+   "pos": "noun"
+  },
+  "hindi": {
+   "pos": "noun"
+  },
+  "history": {
+   "pos": "noun"
+  },
+  "holiday": {
+   "pos": "noun"
+  },
+  "homework": {
+   "pos": "noun"
+  },
+  "honest": {
+   "pos": "adjective"
+  },
+  "honey": {
+   "pos": "noun"
+  },
+  "horse": {
+   "pos": "noun"
+  },
+  "hot": {
+   "pos": "adjective"
+  },
+  "hotel": {
+   "pos": "noun",
+   "place": true
+  },
+  "hour": {
+   "pos": "noun"
+  },
+  "idea": {
+   "pos": "noun"
+  },
+  "important": {
+   "pos": "adjective"
+  },
+  "impossible": {
+   "pos": "adjective"
+  },
+  "india": {
+   "pos": "noun",
+   "place": true
+  },
+  "intelligent": {
+   "pos": "adjective"
+  },
+  "internet": {
+   "pos": "noun"
+  },
+  "job": {
+   "pos": "noun"
+  },
+  "join": {
+   "pos": "verb",
+   "third": "joins",
+   "progressive": "joining",
+   "past": "joined",
+   "object": "yes"
+  },
+  "juice": {
+   "pos": "noun"
+  },
+  "karnataka": {
+   "pos": "noun",
+   "place": true
+  },
+  "kerala": {
+   "pos": "noun",
+   "place": true
+  },
+  "key": {
+   "pos": "noun"
+  },
+  "kitchen": {
+   "pos": "noun",
+   "place": true
+  },
+  "lake": {
+   "pos": "noun",
+   "place": true
+  },
+  "language": {
+   "pos": "noun"
+  },
+  "laptop": {
+   "pos": "noun"
+  },
+  "late": {
+   "pos": "adjective"
+  },
+  "laugh": {
+   "pos": "verb",
+   "third": "laughs",
+   "progressive": "laughing",
+   "past": "laughed",
+   "object": "no"
+  },
+  "lawyer": {
+   "pos": "noun"
+  },
+  "lazy": {
+   "pos": "adjective"
+  },
+  "learn": {
+   "pos": "verb",
+   "third": "learns",
+   "progressive": "learning",
+   "past": "learned",
+   "object": "optional"
+  },
+  "lemon": {
+   "pos": "noun"
+  },
+  "letter": {
+   "pos": "noun"
+  },
+  "library": {
+   "pos": "noun",
+   "place": true
+  },
+  "lift": {
+   "pos": "verb",
+   "third": "lifts",
+   "progressive": "lifting",
+   "past": "lifted",
+   "object": "yes"
+  },
+  "lion": {
+   "pos": "noun"
+  },
+  "listen": {
+   "pos": "verb",
+   "third": "listens",
+   "progressive": "listening",
+   "past": "listened",
+   "object": "no"
+  },
+  "lock": {
+   "pos": "noun"
+  },
+  "lonely": {
+   "pos": "adjective"
+  },
+  "long": {
+   "pos": "adjective"
+  },
+  "lose": {
+   "pos": "verb",
+   "third": "loses",
+   "progressive": "losing",
+   "past": "lost",
+   "object": "no",
+   "note": "Losing a match or an object may differ; only use without an object."
+  },
+  "loud": {
+   "pos": "adjective"
+  },
+  "lunch": {
+   "pos": "noun"
+  },
+  "manager": {
+   "pos": "noun"
+  },
+  "mango": {
+   "pos": "noun"
+  },
+  "market": {
+   "pos": "noun",
+   "place": true
+  },
+  "measure": {
+   "pos": "verb",
+   "third": "measures",
+   "progressive": "measuring",
+   "past": "measured",
+   "object": "yes"
+  },
+  "meat": {
+   "pos": "noun"
+  },
+  "medicine": {
+   "pos": "noun"
+  },
+  "meeting": {
+   "pos": "noun",
+   "place": true
+  },
+  "message": {
+   "pos": "noun"
+  },
+  "milk": {
+   "pos": "noun"
+  },
+  "mirror": {
+   "pos": "noun"
+  },
+  "mobile": {
+   "pos": "noun"
+  },
+  "monkey": {
+   "pos": "noun"
+  },
+  "moon": {
+   "pos": "noun"
+  },
+  "mosque": {
+   "pos": "noun",
+   "place": true
+  },
+  "mosquito": {
+   "pos": "noun"
+  },
+  "motorcycle": {
+   "pos": "noun"
+  },
+  "mountain": {
+   "pos": "noun",
+   "place": true
+  },
+  "mouse": {
+   "pos": "noun"
+  },
+  "mouth": {
+   "pos": "noun"
+  },
+  "movie": {
+   "pos": "noun"
+  },
+  "mumbai": {
+   "pos": "noun",
+   "place": true
+  },
+  "music": {
+   "pos": "noun"
+  },
+  "neck": {
+   "pos": "noun"
+  },
+  "neighbor": {
+   "pos": "noun"
+  },
+  "nephew": {
+   "pos": "noun"
+  },
+  "new": {
+   "pos": "adjective"
+  },
+  "news": {
+   "pos": "noun"
+  },
+  "niece": {
+   "pos": "noun"
+  },
+  "nose": {
+   "pos": "noun"
+  },
+  "notebook": {
+   "pos": "noun"
+  },
+  "number": {
+   "pos": "noun"
+  },
+  "nurse": {
+   "pos": "noun"
+  },
+  "office": {
+   "pos": "noun",
+   "place": true
+  },
+  "onion": {
+   "pos": "noun"
+  },
+  "open": {
+   "pos": "verb",
+   "third": "opens",
+   "progressive": "opening",
+   "past": "opened",
+   "object": "yes"
+  },
+  "orange": {
+   "pos": "noun"
+  },
+  "pain": {
+   "pos": "noun"
+  },
+  "paper": {
+   "pos": "noun"
+  },
+  "parents": {
+   "pos": "noun"
+  },
+  "party": {
+   "pos": "noun",
+   "place": true
+  },
+  "passport": {
+   "pos": "noun"
+  },
+  "pay": {
+   "pos": "verb",
+   "third": "pays",
+   "progressive": "paying",
+   "past": "paid",
+   "object": "no",
+   "note": "Paying someone needs a reviewed direction between the people."
+  },
+  "pen": {
+   "pos": "noun"
+  },
+  "pencil": {
+   "pos": "noun"
+  },
+  "people": {
+   "pos": "noun"
+  },
+  "person": {
+   "pos": "noun"
+  },
+  "phone": {
+   "pos": "noun"
+  },
+  "photo": {
+   "pos": "noun"
+  },
+  "plate": {
+   "pos": "noun"
+  },
+  "police": {
+   "pos": "noun"
+  },
+  "poor": {
+   "pos": "adjective"
+  },
+  "possible": {
+   "pos": "adjective"
+  },
+  "potato": {
+   "pos": "noun"
+  },
+  "pray": {
+   "pos": "verb",
+   "third": "prays",
+   "progressive": "praying",
+   "past": "prayed",
+   "object": "no"
+  },
+  "price": {
+   "pos": "noun"
+  },
+  "principal": {
+   "pos": "noun"
+  },
+  "print": {
+   "pos": "verb",
+   "third": "prints",
+   "progressive": "printing",
+   "past": "printed",
+   "object": "yes"
+  },
+  "problem": {
+   "pos": "noun"
+  },
+  "proud": {
+   "pos": "adjective"
+  },
+  "quiet": {
+   "pos": "adjective"
+  },
+  "radio": {
+   "pos": "noun"
+  },
+  "rain": {
+   "pos": "noun"
+  },
+  "rat": {
+   "pos": "noun"
+  },
+  "ready": {
+   "pos": "adjective"
+  },
+  "reason": {
+   "pos": "noun"
+  },
+  "receive": {
+   "pos": "verb",
+   "third": "receives",
+   "progressive": "receiving",
+   "past": "received",
+   "object": "yes"
+  },
+  "refuse": {
+   "pos": "verb",
+   "third": "refuses",
+   "progressive": "refusing",
+   "past": "refused",
+   "object": "yes"
+  },
+  "remember": {
+   "pos": "verb",
+   "third": "remembers",
+   "progressive": "remembering",
+   "past": "remembered",
+   "object": "optional"
+  },
+  "repair": {
+   "pos": "verb",
+   "third": "repairs",
+   "progressive": "repairing",
+   "past": "repaired",
+   "object": "yes"
+  },
+  "rest": {
+   "pos": "verb",
+   "third": "rests",
+   "progressive": "resting",
+   "past": "rested",
+   "object": "no"
+  },
+  "restaurant": {
+   "pos": "noun",
+   "place": true
+  },
+  "result": {
+   "pos": "noun"
+  },
+  "rice": {
+   "pos": "noun"
+  },
+  "rich": {
+   "pos": "adjective"
+  },
+  "road": {
+   "pos": "noun"
+  },
+  "room": {
+   "pos": "noun",
+   "place": true
+  },
+  "rule": {
+   "pos": "noun"
+  },
+  "run": {
+   "pos": "verb",
+   "third": "runs",
+   "progressive": "running",
+   "past": "ran",
+   "object": "no"
+  },
+  "safe": {
+   "pos": "adjective"
+  },
+  "salary": {
+   "pos": "noun"
+  },
+  "salt": {
+   "pos": "noun"
+  },
+  "science": {
+   "pos": "noun"
+  },
+  "scissors": {
+   "pos": "noun"
+  },
+  "search": {
+   "pos": "verb",
+   "third": "searches",
+   "progressive": "searching",
+   "past": "searched",
+   "object": "no"
+  },
+  "secret": {
+   "pos": "noun"
+  },
+  "sell": {
+   "pos": "verb",
+   "third": "sells",
+   "progressive": "selling",
+   "past": "sold",
+   "object": "yes"
+  },
+  "send": {
+   "pos": "verb",
+   "third": "sends",
+   "progressive": "sending",
+   "past": "sent",
+   "object": "yes"
+  },
+  "sentence": {
+   "pos": "noun"
+  },
+  "share": {
+   "pos": "verb",
+   "third": "shares",
+   "progressive": "sharing",
+   "past": "shared",
+   "object": "yes"
+  },
+  "shirt": {
+   "pos": "noun"
+  },
+  "shoes": {
+   "pos": "noun"
+  },
+  "shop": {
+   "pos": "noun",
+   "place": true
+  },
+  "shy": {
+   "pos": "adjective"
+  },
+  "sick": {
+   "pos": "adjective"
+  },
+  "sing": {
+   "pos": "verb",
+   "third": "sings",
+   "progressive": "singing",
+   "past": "sang",
+   "object": "no"
+  },
+  "singer": {
+   "pos": "noun"
+  },
+  "sit": {
+   "pos": "verb",
+   "third": "sits",
+   "progressive": "sitting",
+   "past": "sat",
+   "object": "no"
+  },
+  "skin": {
+   "pos": "noun"
+  },
+  "sky": {
+   "pos": "noun"
+  },
+  "slow": {
+   "pos": "adjective"
+  },
+  "smell": {
+   "pos": "verb",
+   "third": "smells",
+   "progressive": "smelling",
+   "past": "smelled",
+   "object": "yes"
+  },
+  "smile": {
+   "pos": "verb",
+   "third": "smiles",
+   "progressive": "smiling",
+   "past": "smiled",
+   "object": "no"
+  },
+  "snake": {
+   "pos": "noun"
+  },
+  "soap": {
+   "pos": "noun"
+  },
+  "socks": {
+   "pos": "noun"
+  },
+  "son": {
+   "pos": "noun"
+  },
+  "sorry": {
+   "pos": "adjective",
+   "note": "\"I am sorry\" uses the SORRY sign as the feeling."
+  },
+  "soup": {
+   "pos": "noun"
+  },
+  "speak": {
+   "pos": "verb",
+   "third": "speaks",
+   "progressive": "speaking",
+   "past": "spoke",
+   "object": "no"
+  },
+  "special": {
+   "pos": "adjective"
+  },
+  "spectacles": {
+   "pos": "noun"
+  },
+  "spicy": {
+   "pos": "adjective"
+  },
+  "spoon": {
+   "pos": "noun"
+  },
+  "sports": {
+   "pos": "noun"
+  },
+  "star": {
+   "pos": "noun"
+  },
+  "start": {
+   "pos": "verb",
+   "third": "starts",
+   "progressive": "starting",
+   "past": "started",
+   "object": "yes"
+  },
+  "station": {
+   "pos": "noun",
+   "place": true
+  },
+  "stomach": {
+   "pos": "noun"
+  },
+  "student": {
+   "pos": "noun"
+  },
+  "sugar": {
+   "pos": "noun"
+  },
+  "summer": {
+   "pos": "noun"
+  },
+  "surprised": {
+   "pos": "adjective"
+  },
+  "sweet": {
+   "pos": "adjective"
+  },
+  "swim": {
+   "pos": "verb",
+   "third": "swims",
+   "progressive": "swimming",
+   "past": "swam",
+   "object": "no"
+  },
+  "table": {
+   "pos": "noun"
+  },
+  "take": {
+   "pos": "verb",
+   "third": "takes",
+   "progressive": "taking",
+   "past": "took",
+   "object": "yes"
+  },
+  "talk": {
+   "pos": "verb",
+   "third": "talks",
+   "progressive": "talking",
+   "past": "talked",
+   "object": "no"
+  },
+  "tall": {
+   "pos": "adjective"
+  },
+  "taxi": {
+   "pos": "noun"
+  },
+  "tea": {
+   "pos": "noun"
+  },
+  "teach": {
+   "pos": "verb",
+   "third": "teaches",
+   "progressive": "teaching",
+   "past": "taught",
+   "object": "no",
+   "note": "Teaching someone needs a reviewed direction between the people."
+  },
+  "team": {
+   "pos": "noun"
+  },
+  "television": {
+   "pos": "noun"
+  },
+  "temple": {
+   "pos": "noun",
+   "place": true
+  },
+  "thin": {
+   "pos": "adjective"
+  },
+  "think": {
+   "pos": "verb",
+   "third": "thinks",
+   "progressive": "thinking",
+   "past": "thought",
+   "object": "no"
+  },
+  "throw": {
+   "pos": "verb",
+   "third": "throws",
+   "progressive": "throwing",
+   "past": "threw",
+   "object": "yes"
+  },
+  "ticket": {
+   "pos": "noun"
+  },
+  "tired": {
+   "pos": "adjective"
+  },
+  "tomato": {
+   "pos": "noun"
+  },
+  "tooth": {
+   "pos": "noun"
+  },
+  "touch": {
+   "pos": "verb",
+   "third": "touches",
+   "progressive": "touching",
+   "past": "touched",
+   "object": "yes"
+  },
+  "town": {
+   "pos": "noun",
+   "place": true
+  },
+  "traffic": {
+   "pos": "noun"
+  },
+  "train": {
+   "pos": "noun"
+  },
+  "travel": {
+   "pos": "verb",
+   "third": "travels",
+   "progressive": "travelling",
+   "past": "travelled",
+   "object": "no"
+  },
+  "trousers": {
+   "pos": "noun"
+  },
+  "true": {
+   "pos": "adjective"
+  },
+  "umbrella": {
+   "pos": "noun"
+  },
+  "uncle": {
+   "pos": "noun"
+  },
+  "university": {
+   "pos": "noun",
+   "place": true
+  },
+  "use": {
+   "pos": "verb",
+   "third": "uses",
+   "progressive": "using",
+   "past": "used",
+   "object": "yes"
+  },
+  "vegetables": {
+   "pos": "noun"
+  },
+  "video": {
+   "pos": "noun"
+  },
+  "village": {
+   "pos": "noun",
+   "place": true
+  },
+  "visit": {
+   "pos": "verb",
+   "third": "visits",
+   "progressive": "visiting",
+   "past": "visited",
+   "object": "yes"
+  },
+  "wake": {
+   "pos": "verb",
+   "third": "wakes",
+   "progressive": "waking",
+   "past": "woke",
+   "object": "no"
+  },
+  "walk": {
+   "pos": "verb",
+   "third": "walks",
+   "progressive": "walking",
+   "past": "walked",
+   "object": "no"
+  },
+  "weak": {
+   "pos": "adjective"
+  },
+  "wear": {
+   "pos": "verb",
+   "third": "wears",
+   "progressive": "wearing",
+   "past": "wore",
+   "object": "yes"
+  },
+  "wedding": {
+   "pos": "noun"
+  },
+  "wet": {
+   "pos": "adjective"
+  },
+  "wife": {
+   "pos": "noun"
+  },
+  "win": {
+   "pos": "verb",
+   "third": "wins",
+   "progressive": "winning",
+   "past": "won",
+   "object": "no"
+  },
+  "wind": {
+   "pos": "noun"
+  },
+  "window": {
+   "pos": "noun"
+  },
+  "winner": {
+   "pos": "noun"
+  },
+  "winter": {
+   "pos": "noun"
+  },
+  "word": {
+   "pos": "noun"
+  },
+  "work": {
+   "pos": "verb",
+   "third": "works",
+   "progressive": "working",
+   "past": "worked",
+   "object": "no"
+  },
+  "write": {
+   "pos": "verb",
+   "third": "writes",
+   "progressive": "writing",
+   "past": "wrote",
+   "object": "optional"
+  }
+ },
+ "held_back": {
+  "cough": "Noun and verb use have not been separated.",
+  "enter": "The clip may be for a computer key.",
+  "exit": "The clip may be for a computer command.",
+  "follow": "Following someone needs a reviewed direction between the people.",
+  "forgive": "Forgiving someone needs a reviewed direction between the people.",
+  "free": "The clip does not say whether it means no cost or not busy.",
+  "grow": "The clip is for plants growing.",
+  "hard": "The clip is for a hard surface, not for difficulty.",
+  "hear": "The clip is for hearing news.",
+  "invite": "Inviting someone needs a reviewed direction between the people.",
+  "left": "The clip is for the left hand, not the past of leave.",
+  "light": "The clip is for electric light, not low weight.",
+  "march": "The clip is the month, not walking.",
+  "may": "The clip is the month, but English uses the word as a helper verb.",
+  "old": "The clip is for old things or times, not people.",
+  "save": "The clip means conserving something, not saving money.",
+  "strong": "The dictionary entry groups this with brave and bold.",
+  "support": "Supporting someone needs a reviewed direction between the people.",
+  "wash": "The clip shows washing the face, not clothes or dishes.",
+  "when": "The clip asks about days only."
+ }
+}

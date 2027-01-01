@@ -5,9 +5,17 @@ from __future__ import annotations
 
 import asyncio
 import os
+import json
+import sys
 from pathlib import Path
 
 from .utils import get_storage_dir
+
+
+class GrammarPlanBlocked(RuntimeError):
+    def __init__(self, plan):
+        super().__init__('Sentence animation needs resources or review; inspect the grammar plan.')
+        self.plan = plan
 
 
 class BlenderService:
@@ -47,29 +55,60 @@ class BlenderService:
         # Preserve configured/default paths in error messages for easier diagnosis.
         return configured_model_root, configured_model_root / "run_render.py"
 
-    async def render_text_to_glb(self, job_id: str, text: str, language: str = "isl") -> Path:
+    def plan_text(self, text, segments=None, mode='grammar', tone=None):
+        """Plan the signs, and give each sentence one tone: detected, or chosen by the user."""
+        if str(self.model_root) not in sys.path:
+            sys.path.insert(0, str(self.model_root))
+        from pipeline.planner import plan_text
+        return plan_text(text, segments, mode, tone)
+
+    async def render_text_to_glb(self, job_id: str, text: str, language: str = "isl", segments=None, mode='grammar',
+                                 allow_reference_preview=False, tone=None) -> Path:
         """Render transcript text into a GLB file and return output path."""
-        if not self.enabled:
-            raise RuntimeError("BLENDER_ENABLED=false")
-
-        if not self.run_script.exists():
-            raise RuntimeError(f"Render script not found: {self.run_script}")
-
-        output_path = get_storage_dir() / f"{job_id}.glb"
+        output_path = get_storage_dir().resolve() / f"{job_id}.glb"
 
         compact_text = " ".join((text or "").split())
         if not compact_text:
             raise RuntimeError("Cannot render empty transcript")
-        compact_text = compact_text[: self.max_text_chars]
+        too_long = len(compact_text) > self.max_text_chars
+        if too_long and not allow_reference_preview:
+            raise RuntimeError(f"Demo supports up to {self.max_text_chars} transcript characters. Please upload a shorter clip.")
+        if language != "isl":
+            raise RuntimeError("This demonstration supports ISL only.")
+        if str(self.model_root) not in sys.path:
+            sys.path.insert(0, str(self.model_root))
+        plan = self.plan_text(compact_text, segments, mode, tone)
+        preview_units = []
+        preview_scope = None
+        if allow_reference_preview and (not plan['can_render'] or too_long):
+            from pipeline.signing_space import select_preview
+            preview_scope, preview_units = select_preview(plan)
+        if not plan['can_render'] and not preview_units:
+            raise GrammarPlanBlocked(plan)
+        if too_long and not preview_units:
+            raise RuntimeError(f"Demo supports up to {self.max_text_chars} transcript characters. Please upload a shorter clip.")
+        if not self.enabled:
+            raise RuntimeError('BLENDER_ENABLED=false')
+        if not self.run_script.exists():
+            raise RuntimeError(f'Render script not found: {self.run_script}')
+        input_path = output_path.with_suffix(".render.json")
+        payload = {"words": preview_units or plan['units'], "language": "isl", "demo_isl": True}
+        if preview_units:
+            payload['reference_plan'] = plan
+            payload['preview_scope'] = preview_scope
+        else:
+            payload['grammar_plan'] = plan
+        input_path.write_text(json.dumps(payload), encoding="utf-8")
 
         cmd = [
             self.blender_path,
             "--background",
+            "--python-exit-code", "1",
             "--python",
             str(self.run_script),
             "--",
-            "--text",
-            compact_text,
+            "--input",
+            str(input_path.resolve()),
             "--language",
             language,
             "--sentiment-mode",
@@ -91,6 +130,7 @@ class BlenderService:
             stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=self.timeout_seconds)
         except asyncio.TimeoutError:
             process.kill()
+            await process.communicate()
             raise RuntimeError(f"Blender render timed out after {self.timeout_seconds}s")
 
         stdout_text = stdout.decode(errors="replace")
@@ -113,4 +153,6 @@ class BlenderService:
                 f"Expected: {output_path}. Blender output: {stdout_tail or stderr_tail}"
             )
 
+        if not output_path.with_suffix(".metadata.json").exists():
+            raise RuntimeError("Blender did not produce animation timing metadata.")
         return output_path

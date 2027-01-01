@@ -40,6 +40,7 @@ class FacialExpressionMapping:
 # ──────────────────────────────────────────────────────────────
 
 EXPRESSION_MAPPINGS: Dict[str, FacialExpressionMapping] = {
+    "eat_open": FacialExpressionMapping(shape_keys={"mouth_open": .44}),
     "very_positive": FacialExpressionMapping(
         shape_keys={
             "smile": 0.9,

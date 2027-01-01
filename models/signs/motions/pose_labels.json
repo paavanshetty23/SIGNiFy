@@ -1,0 +1,517 @@
+{
+ "schema_version": 1,
+ "annotator": "Claude (visual inspection of one frame per clip). Not a signer; not linguistic approval.",
+ "labelled_before_tracking": true,
+ "coordinates": "Performer's right hand. +X performer right, +Y toward camera, +Z up. Coarse directions, about 30 degrees of labelling uncertainty.",
+ "null_means": "ambiguous in the frame, excluded from scoring",
+ "labels": {
+  "hello": {
+   "frame": 35,
+   "palm": [
+    -0.5,
+    0.85,
+    0
+   ],
+   "direction": [
+    -0.15,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "thank you": {
+   "frame": 32,
+   "palm": [
+    0,
+    -1,
+    0
+   ],
+   "direction": [
+    -0.5,
+    -0.1,
+    0.85
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "please": {
+   "frame": 45,
+   "palm": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": null,
+   "two_handed": false,
+   "contact": null
+  },
+  "sorry": {
+   "frame": 33,
+   "palm": [
+    -1,
+    0,
+    0
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": true,
+   "contact": "hands"
+  },
+  "yes": {
+   "frame": 40,
+   "palm": [
+    -0.2,
+    1,
+    0
+   ],
+   "direction": [
+    -0.2,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "0000",
+   "two_handed": false,
+   "contact": null
+  },
+  "no": {
+   "frame": 37,
+   "palm": [
+    0,
+    1,
+    0
+   ],
+   "direction": [
+    0.1,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "water": {
+   "frame": 37,
+   "palm": [
+    -0.3,
+    0.9,
+    -0.2
+   ],
+   "direction": null,
+   "extended_index_to_pinky": "0000",
+   "two_handed": false,
+   "contact": "mouth"
+  },
+  "good": {
+   "frame": 39,
+   "palm": [
+    -0.2,
+    1,
+    0
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "0111",
+   "two_handed": false,
+   "contact": null
+  },
+  "bad": {
+   "frame": 29,
+   "palm": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "sad": {
+   "frame": 42,
+   "palm": null,
+   "direction": [
+    -0.6,
+    0,
+    0.75
+   ],
+   "extended_index_to_pinky": null,
+   "two_handed": false,
+   "contact": null
+  },
+  "friend": {
+   "frame": 56,
+   "palm": null,
+   "direction": null,
+   "extended_index_to_pinky": null,
+   "two_handed": true,
+   "contact": "hands"
+  },
+  "home": {
+   "frame": 46,
+   "palm": [
+    -0.85,
+    0.1,
+    -0.5
+   ],
+   "direction": [
+    -0.55,
+    0,
+    0.85
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": true,
+   "contact": "hands"
+  },
+  "come": {
+   "frame": 53,
+   "palm": [
+    0,
+    -0.8,
+    -0.5
+   ],
+   "direction": [
+    -0.6,
+    0.2,
+    -0.7
+   ],
+   "extended_index_to_pinky": null,
+   "two_handed": false,
+   "contact": null
+  },
+  "go": {
+   "frame": 34,
+   "palm": [
+    -0.2,
+    1,
+    0
+   ],
+   "direction": [
+    0.2,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "you": {
+   "frame": 31,
+   "palm": null,
+   "direction": [
+    0,
+    1,
+    0
+   ],
+   "extended_index_to_pinky": "1000",
+   "two_handed": false,
+   "contact": null
+  },
+  "what": {
+   "frame": 29,
+   "palm": [
+    0,
+    -1,
+    0.2
+   ],
+   "direction": [
+    -0.5,
+    0,
+    0.8
+   ],
+   "extended_index_to_pinky": null,
+   "two_handed": false,
+   "contact": null
+  },
+  "name": {
+   "frame": 51,
+   "palm": [
+    0,
+    1,
+    0
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1100",
+   "two_handed": false,
+   "contact": null
+  },
+  "school": {
+   "frame": 30,
+   "palm": [
+    0,
+    -1,
+    0
+   ],
+   "direction": [
+    -0.35,
+    0,
+    0.9
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": true,
+   "contact": null
+  },
+  "sleep": {
+   "frame": 33,
+   "palm": null,
+   "direction": [
+    -0.7,
+    0,
+    0.6
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": true,
+   "contact": "hands"
+  },
+  "book": {
+   "frame": 40,
+   "palm": [
+    0,
+    0,
+    1
+   ],
+   "direction": null,
+   "extended_index_to_pinky": "1111",
+   "two_handed": true,
+   "contact": null
+  },
+  "mother": {
+   "frame": 30,
+   "palm": [
+    -0.3,
+    0.9,
+    0
+   ],
+   "direction": [
+    -0.3,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1000",
+   "two_handed": false,
+   "contact": "temple"
+  },
+  "teacher": {
+   "frame": 42,
+   "palm": null,
+   "direction": [
+    -0.5,
+    0,
+    0.8
+   ],
+   "extended_index_to_pinky": "1000",
+   "two_handed": true,
+   "contact": null
+  },
+  "love": {
+   "frame": 27,
+   "palm": [
+    0,
+    -1,
+    0
+   ],
+   "direction": [
+    -0.6,
+    0,
+    0.7
+   ],
+   "extended_index_to_pinky": "0000",
+   "two_handed": true,
+   "contact": null
+  },
+  "we": {
+   "frame": 33,
+   "palm": null,
+   "direction": null,
+   "extended_index_to_pinky": null,
+   "two_handed": true,
+   "contact": "hands"
+  },
+  "my": {
+   "frame": 28,
+   "palm": [
+    0,
+    -1,
+    0
+   ],
+   "direction": [
+    -0.9,
+    0,
+    0.4
+   ],
+   "extended_index_to_pinky": "0000",
+   "two_handed": false,
+   "contact": "chest"
+  },
+  "meet": {
+   "frame": 26,
+   "palm": [
+    0,
+    -1,
+    0
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": true,
+   "contact": "hands"
+  },
+  "all": {
+   "frame": 43,
+   "palm": null,
+   "direction": [
+    0,
+    1,
+    0
+   ],
+   "extended_index_to_pinky": "1000",
+   "two_handed": false,
+   "contact": null
+  },
+  "morning": {
+   "frame": 37,
+   "palm": [
+    0,
+    -1,
+    0
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "stand": {
+   "frame": 35,
+   "palm": [
+    0,
+    -1,
+    0
+   ],
+   "direction": [
+    -0.2,
+    0,
+    -1
+   ],
+   "extended_index_to_pinky": "1100",
+   "two_handed": true,
+   "contact": "hands"
+  },
+  "wait": {
+   "frame": 44,
+   "palm": null,
+   "direction": [
+    -0.8,
+    0,
+    0.55
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "boy": {
+   "frame": 30,
+   "palm": [
+    0,
+    0,
+    -1
+   ],
+   "direction": [
+    -0.5,
+    0.8,
+    0
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "hospital": {
+   "frame": 42,
+   "palm": [
+    0,
+    -0.6,
+    -0.8
+   ],
+   "direction": [
+    -0.95,
+    0.2,
+    0
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": null,
+   "contact": null
+  },
+  "family": {
+   "frame": 40,
+   "palm": [
+    -0.7,
+    0.6,
+    0
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": true,
+   "contact": null
+  },
+  "child": {
+   "frame": 48,
+   "palm": [
+    0,
+    0,
+    -1
+   ],
+   "direction": [
+    -0.8,
+    0.5,
+    0
+   ],
+   "extended_index_to_pinky": "1111",
+   "two_handed": false,
+   "contact": null
+  },
+  "want": {
+   "frame": 40,
+   "palm": [
+    0,
+    0,
+    1
+   ],
+   "direction": null,
+   "extended_index_to_pinky": null,
+   "two_handed": true,
+   "contact": null
+  },
+  "help": {
+   "frame": 34,
+   "palm": null,
+   "direction": null,
+   "extended_index_to_pinky": "0000",
+   "two_handed": true,
+   "contact": "hands"
+  }
+ }
+}

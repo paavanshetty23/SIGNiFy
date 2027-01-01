@@ -201,10 +201,17 @@ def render_sign_language(
     # ── 3. Ensure sign registry is loaded ─────────────────────
     from signs import get_registry
     registry = get_registry()
+    if config.language.demo_mode:
+        from signs.reference_signs import register_reference_candidates
+        register_reference_candidates(registry)
+        # Opt-in: SIGNIFY_MOTION_SOURCE=auto|authored loads signs from motion files.
+        from signs.motion_files import register_motion_files, requested_source
+        motion_source = requested_source()
+        file_words = set(register_motion_files(registry, motion_source)) if motion_source else set()
     print(f"[SIGNiFy] Sign registry: {registry.stats()}")
 
     # ── 4. Normalize words and check which have signs ─────────
-    normalized_words = _normalize_tokens_for_render(words)
+    normalized_words = [dict(w) for w in words] if config.language.demo_mode else _normalize_tokens_for_render(words)
 
     signs_found = 0
     signs_missing = []
@@ -213,6 +220,16 @@ def render_sign_language(
 
     for item in normalized_words:
         word = item.get("word", item.get("text", ""))
+        if config.language.demo_mode:
+            sign = registry.lookup(word, "isl") if not item.get("unsupported") else None
+            item["unsupported"] = not bool(sign and sign.frames and sign.word == word)
+            if item["unsupported"]:
+                signs_missing.append(word)
+                review_items.append({"token": word, "reason": "Outside demo vocabulary or motion unavailable"})
+            else:
+                signs_found += 1
+            animation_words.append(item)
+            continue
         lemma = item.get("lemma", "")
         resolution = registry.resolve_candidates(
             [word, lemma],
@@ -290,6 +307,8 @@ def render_sign_language(
     # ── 7. Export ─────────────────────────────────────────────
     print(f"[SIGNiFy] Exporting as {output_format.upper()}...")
     from export.gltf_exporter import export_glb, export_gltf
+    from export.motion_profile import export_motion_profile
+    motion_profile = export_motion_profile(armature_obj, mesh_obj, output_path, final_frame, config.render.fps)
 
     if output_format == "gltf":
         exported_path = export_gltf(output_path)
@@ -309,12 +328,50 @@ def render_sign_language(
         "unresolved_count": len(review_items),
         "language": language,
         "render_time_seconds": round(t_elapsed, 2),
+        "timeline": [dict(entry, source_start=word.get("source_start"), source_end=word.get("source_end"), unsupported=word.get("unsupported", False)) for entry, word in zip(animator.timeline, animation_words)],
+        "fps": config.render.fps,
+        "timing": "estimated_within_segments",
+        "signer_review": "required",
+        "avatar_style": mesh_obj.get("avatar_style", "legacy"),
+        "max_wrist_placement_error_m": animator.max_wrist_error,
+        "references": [],
+        "motion_profile": motion_profile,
     }
+    if config.language.demo_mode:
+        _even_pace(result["timeline"])
+        for entry in result["timeline"]:
+            if entry["word"] in file_words:
+                entry["motion_source"] = motion_source
+        from pipeline.reference_catalog import load_catalog
+        used_words = {item["word"] for item in animation_words if not item.get("unsupported")}
+        result["references"] = [entry for entry in load_catalog()["entries"] if entry["word"] in used_words]
 
     print(f"[SIGNiFy] Done! Render took {t_elapsed:.1f}s")
     print(f"[SIGNiFy] Output: {exported_path} ({duration_seconds:.1f}s animation)")
 
     return result
+
+
+def _even_pace(timeline):
+    """Play each flowing clause at one speed beside a video.
+
+    Words were given equal shares of the speech. Long and short signs then ran at
+    different speeds, which showed as a jerk at every word.
+    """
+    index = 0
+    while index < len(timeline):
+        stop = index
+        while (stop + 1 < len(timeline) and timeline[stop + 1].get('flow') and timeline[index].get('flow')
+               and timeline[stop + 1].get('grammar_clause_id') == timeline[index].get('grammar_clause_id')):
+            stop += 1
+        group = timeline[index:stop + 1]
+        begin, finish = group[0].get('source_start'), group[-1].get('source_end')
+        first, last = group[0]['start_frame'], group[-1]['end_frame']
+        if len(group) > 1 and begin is not None and finish is not None and last > first:
+            for entry in group:
+                entry['source_start'] = begin + (finish - begin) * (entry['start_frame'] - first) / (last - first)
+                entry['source_end'] = begin + (finish - begin) * (entry['end_frame'] - first) / (last - first)
+        index = stop + 1
 
 
 def render_from_json(
@@ -338,10 +395,25 @@ def render_from_json(
         data = json.load(f)
 
     words = data.get("words", data.get("tokens", []))
+    if data.get('grammar_plan') and not data['grammar_plan'].get('can_render'):
+        raise ValueError('Sentence plan requires resources or review; rendering was withheld.')
+    if data.get("demo_isl"):
+        update_config({"language": {"demo_mode": True, "enable_fingerspelling": False, "enable_approximate_fallbacks": False}})
     lang = data.get("language", language)
     out = data.get("output_path", output_path)
 
-    return render_sign_language(words, output_path=out, language=lang)
+    result = render_sign_language(words, output_path=out, language=lang)
+    if data.get('grammar_plan'):
+        result['grammar_plan'] = data['grammar_plan']
+        if data['grammar_plan']['mode'] == 'grammar':
+            result['timing'] = 'clause_aligned_reordered_estimate'
+    if data.get('reference_plan'):
+        result['reference_plan'] = data['reference_plan']
+        result['preview_scope'] = data.get('preview_scope', 'reference_preview')
+        result['timing'] = {'sentence_preview': 'clause_aligned_reordered_estimate',
+                            'component_preview': 'component_aligned_reordered_estimate',
+                            'reference_preview': 'signing_space_reference_preview'}[result['preview_scope']]
+    return result
 
 
 def render_from_text(

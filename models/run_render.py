@@ -136,6 +136,9 @@ def main():
         )
 
     # ── Report ────────────────────────────────────────────────
+    if args.output:
+        from pathlib import Path
+        Path(args.output).with_suffix(".metadata.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print("\n" + "=" * 50)
     print("  SIGNiFy Render Complete")
     print("=" * 50)

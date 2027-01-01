@@ -1,0 +1,12 @@
+[
+  {"speaker": "Asha", "start": 0, "end": 2, "text": "Dev is a man."},
+  {"speaker": "Dev", "start": 3, "end": 5, "text": "Maya is a woman."},
+  {"speaker": "Dev", "start": 5, "end": 8, "text": "Maya and I drink water."},
+  {"speaker": "Asha", "start": 9, "end": 12, "text": "They drink water."},
+  {"speaker": "Maya", "start": 13, "end": 16, "text": "He drinks water."},
+  {"speaker": "Dev", "start": 17, "end": 20, "text": "She drinks water."},
+  {"speaker": "Maya", "start": 21, "end": 24, "text": "We drink water."},
+  {"speaker": "Maya", "start": 25, "end": 28, "text": "Asha and I go home."},
+  {"speaker": "Dev", "start": 29, "end": 32, "text": "They go home."},
+  {"speaker": "Asha", "start": 33, "end": 36, "text": "We go home."}
+]

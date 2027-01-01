@@ -22,10 +22,13 @@ Source videos are not copied. They play from ISLRTC's YouTube channel, RKMVERI, 
 
 ## Getting reviews back
 
-Answers stay in the reviewer's browser until they press **Share answers** (a text summary) or **Download file**. Ask reviewers for the file, then run:
+Answers stay in the reviewer's browser until they press **Send with Gmail** or **Other email app**. That opens a filled-in email to the team address in `frontend/src/reviewMail.mjs`; the reviewer presses Send. Long reviews are downloaded as a file to attach.
+
+Save the email text as a `.txt` file, or use the attached `.json` file, then run:
 
 ```powershell
 .tools\motion-env\Scripts\python.exe tools\import_reviews.py signify-review-name.json
+.tools\motion-env\Scripts\python.exe tools\import_reviews.py email.txt
 ```
 
 "I am a fluent ISL signer" is what the reviewer says about themselves. Confirm it before calling a sign reviewed.

@@ -3,6 +3,7 @@ import { route, SITE } from './site';
 import Navbar from './layouts/Navbar';
 import Footer from './layouts/Footer';
 import HomePage from './pages/HomePage';
+import PageError from './components/PageError';
 
 // The workbench pages carry the 3D tools, so load them only when opened.
 const ProcessPage = lazy(() => import('./pages/ProcessPage'));
@@ -66,9 +67,11 @@ function App() {
     <div className="min-h-screen flex flex-col">
       <Navbar currentPage={currentPage} />
       <main className="flex-1">
+        <PageError key={currentPage}>
         <Suspense fallback={<p className="wrap py-20">Loading…</p>}>
           {currentPage === 'home' ? <HomePage /> : currentPage === 'library' ? <LibraryPage /> : currentPage === 'review' ? <ReviewPage /> : <ProcessPage />}
         </Suspense>
+        </PageError>
       </main>
       <Footer />
     </div>

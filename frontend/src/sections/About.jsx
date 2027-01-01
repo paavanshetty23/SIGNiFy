@@ -4,9 +4,6 @@ import { link } from '../site';
 
 const CREATORS = [
   { name: 'Paavan A Shetty', url: 'https://www.linkedin.com/in/paavan-shetty-419667259/' },
-  { name: 'N Sathya Pramodh', url: 'https://www.linkedin.com/in/sathya-pramodh-606877259/' },
-  { name: 'Pavithra N Bisaleri', url: 'https://www.linkedin.com/in/pavithra-n-bisaleri11/' },
-  { name: 'Yashwini R', url: 'https://www.linkedin.com/in/yashwini-raghavendran-044109313/' },
 ];
 
 const LIMITS = [
@@ -40,7 +37,7 @@ export default function About() {
         <div className="wrap grid gap-10 py-20 lg:grid-cols-[1.2fr_1fr] lg:py-24">
           <div>
             <img src={logo} alt="" width="190" height="212" className="mb-6" />
-            <h2>Made by four students</h2>
+            <h2>Who made it</h2>
             <p className="mt-5 max-w-[32rem] text-lg">
               Signify is a college project about making spoken video easier to follow for deaf and hard-of-hearing people in India.
             </p>

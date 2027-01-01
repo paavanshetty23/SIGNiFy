@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { VRMLoaderPlugin } from '@pixiv/three-vrm';
 import { VRMSigningRig } from '../avatar/vrmSigningRig.mjs';
-import { link } from '../site';
+import { link, SITE } from '../site';
 import { styleForSigning } from '../avatar/signingStyle.mjs';
 import { animationTimeAt, faceCueAt } from '../animationTiming.mjs';
 
@@ -51,7 +51,14 @@ export default function VRMViewer({ motionUrl, mediaRef, timeline = EMPTY_TIMELI
     // Same depth range as the main camera, because the brows' depth offset depends on it.
     const faceCamera = new THREE.OrthographicCamera(-.14,.14,.14,-.14,.01,20);
     const facePoint = new THREE.Vector3();
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      // An error thrown here would blank the whole page.
+      setError('This browser can’t show the 3D avatar. Turn on hardware acceleration in its settings, or try another browser or device.');
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -151,7 +158,7 @@ export default function VRMViewer({ motionUrl, mediaRef, timeline = EMPTY_TIMELI
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={closeUp} onChange={event=>setCloseUp(event.target.checked)} />Face close-up</label>
     <div ref={containerRef} className="w-full h-[520px] overflow-hidden rounded-xl bg-mist" aria-label="Female VRM signing avatar" />
     {!loaded && !error && <p className="text-sm text-gray-600">Loading female avatar and signing motion…</p>}
-    {error && <p role="alert" className="text-sm text-red-700">{error}{compact ? '' : ' You can switch to the original avatar.'}</p>}
+    {error && <p role="alert" className="text-sm text-red-700">{error}{compact || SITE ? '' : ' You can switch to the original avatar.'}</p>}
     {loaded && <p className="text-sm text-gray-600">The motion was adapted to this avatar and still needs review by a signer.</p>}
     {loaded && !controlled && !mediaRef && <button type="button" onClick={() => setPlaying(value => !value)} className="btn btn-primary !px-3.5 !py-1.5">{playing ? 'Pause' : 'Play'}</button>}
     <p className="text-sm text-gray-500">Avatar © 2022 pixiv Inc., <a href="https://vrm.dev/licenses/1.0/" target="_blank" rel="noreferrer" className="underline">VRM Public License 1.0</a></p>

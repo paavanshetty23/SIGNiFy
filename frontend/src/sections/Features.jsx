@@ -37,9 +37,6 @@ export default function Features() {
 
   const creators = [
     { name: 'Paavan A Shetty', initials: 'PS', url: 'https://www.linkedin.com/in/paavan-shetty-419667259/' },
-    { name: 'N Sathya Pramodh', initials: 'SP', url: 'https://www.linkedin.com/in/sathya-pramodh-606877259/' },
-    { name: 'Pavithra N Bisaleri', initials: 'PB', url: 'https://www.linkedin.com/in/pavithra-n-bisaleri11/' },
-    { name: 'Yashwini R', initials: 'YR', url: 'https://www.linkedin.com/in/yashwini-raghavendran-044109313/' },
   ];
 
   return (

@@ -86,6 +86,13 @@ class WebsiteTests(unittest.TestCase):
         self.assertEqual(merge(saved, incoming, {'sorry', 'hello', 'water'}), ['hello'])
         self.assertEqual((len(saved['hello']['note']), sorted(saved['hello'])), (500, ['date', 'decision', 'note', 'reviewer', 'signer']))
 
+    def test_review_email_is_read_back(self):
+        from import_reviews import merge, read_email
+        text = 'Hello,\n> Reviewer: Asha\n> Fluent ISL signer: yes\n>\n> - sorry: Needs fixing | Thumb should\n> touch the chin\n> - thank you: Approved\n\nRegards'
+        signs, saved = read_email(text, '2027-01-02'), {}
+        self.assertEqual(signs['sorry'], {'decision': 'fix', 'note': 'Thumb should touch the chin', 'date': '2027-01-02', 'reviewer': 'Asha', 'signer': True})
+        self.assertEqual(merge(saved, signs, {'sorry', 'thank you'}), ['sorry', 'thank you'])
+
 
 if __name__ == '__main__':
     unittest.main()
